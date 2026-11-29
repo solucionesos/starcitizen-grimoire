@@ -4,10 +4,13 @@ import path from 'path';
 import { ISCDataFetcher } from '../../domain/ports/ISCDataFetcher.js';
 import { GameData } from '../../domain/models.js';
 
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-// Bypass Cloudflare bot-blocks by masking as standard Chromium browser.
-axios.defaults.headers.common['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+const SCMDB_HTTP = axios.create({
+  timeout: 20000,
+  headers: {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'Accept': 'application/json'
+  }
+});
 
 const EMISSION_DATA = [
   {"name": "Ice", "rarity": "Common", "emission": 4300},
@@ -42,17 +45,18 @@ export class SCMDBAdapter implements ISCDataFetcher {
   private readonly baseUrl = 'https://scmdb.net/data';
 
   async fetchLatestLiveVersion(): Promise<string> {
-    const { data } = await axios.get(`${this.baseUrl}/versions.json`);
+    const { data } = await SCMDB_HTTP.get(`${this.baseUrl}/versions.json`);
     const liveVersion = data.find((v: any) => v.version.toLowerCase().includes('live'));
     return liveVersion?.version || data[0]?.version || ""; 
   }
 
   async fetchGameData(version: string): Promise<GameData> {
-    const missions = await axios.get(`${this.baseUrl}/merged-${version}.json`);
-    await delay(1000);
-    const blueprints = await axios.get(`${this.baseUrl}/crafting_blueprints-${version}.json`);
-    await delay(1000);
-    const mining = await axios.get(`${this.baseUrl}/mining_data-${version}.json`);
+    // Only 3 static CDN JSON files: fetch concurrently with timeout instead of artificial sleeps
+    const [missions, blueprints, mining] = await Promise.all([
+      SCMDB_HTTP.get(`${this.baseUrl}/merged-${version}.json`),
+      SCMDB_HTTP.get(`${this.baseUrl}/crafting_blueprints-${version}.json`),
+      SCMDB_HTTP.get(`${this.baseUrl}/mining_data-${version}.json`)
+    ]);
 
     const missionsData = missions.data.missions || missions.data;
     const factions = missionsData.factions || {};
@@ -94,69 +98,106 @@ export class SCMDBAdapter implements ISCDataFetcher {
     const blueprintToMissions: Record<string, string[]> = {};
     const missionToBlueprints: Record<string, any[]> = {};
 
-    contracts.forEach((c: any) => {
-      if (!c) return;
+    // Pre-index blueprints for O(1) lookups instead of O(N*M) linear scans
+    const bpByGuid = new Map<string, any>();
+    const bpByLowerName = new Map<string, any>();
+    const bpSearchEntries: Array<{ guid: string; label: string; cleanName: string }> = [];
+
+    for (const bp of blueprintList) {
+      if (!bp) continue;
+      if (bp.guid) bpByGuid.set(bp.guid, bp);
+      const lower = (bp.productName || '').toLowerCase();
+      if (lower && !bpByLowerName.has(lower)) {
+        bpByLowerName.set(lower, bp);
+      }
+      const cleanName = lower.replace(/\(.*\)/g, '').trim();
+      if (cleanName.length > 4 && bp.guid) {
+        bpSearchEntries.push({ guid: bp.guid, label: bp.productName, cleanName });
+      }
+    }
+
+    for (const c of contracts) {
+      if (!c) continue;
       const rewards: any[] = [];
+      const rewardIds = new Set<string>();
       const cTitle = (c.debugName || "").toLowerCase();
       const cDesc = (c.description || "").toLowerCase();
 
-      this.processBlueprintRewards(c, blueprintPools, blueprintList, rewards);
-      this.processPayouts(c, blueprintList, rewards);
-      this.processNameBasedMapping(cTitle, cDesc, blueprintList, rewards);
+      this.processBlueprintRewards(c, blueprintPools, bpByLowerName, rewards, rewardIds);
+      this.processPayouts(c, bpByGuid, rewards, rewardIds);
+      this.processNameBasedMapping(cTitle, cDesc, bpSearchEntries, rewards, rewardIds);
 
       if (rewards.length > 0) {
         missionToBlueprints[c.id] = rewards;
-        rewards.forEach(r => {
+        for (const r of rewards) {
           const btm = blueprintToMissions[r.id] || [];
           if (!btm.includes(c.id)) {
             btm.push(c.id);
             blueprintToMissions[r.id] = btm;
           }
-        });
+        }
       }
-    });
+    }
 
     return { blueprintToMissions, missionToBlueprints };
   }
 
-  private processBlueprintRewards(c: any, blueprintPools: any, blueprintList: any[], rewards: any[]) {
+  private processBlueprintRewards(
+    c: any,
+    blueprintPools: any,
+    bpByLowerName: Map<string, any>,
+    rewards: any[],
+    rewardIds: Set<string>
+  ) {
     if (!Array.isArray(c.blueprintRewards)) return;
 
-    c.blueprintRewards.forEach((r: any) => {
+    for (const r of c.blueprintRewards) {
       const poolItems = blueprintPools[r.blueprintPool]?.blueprints || [];
-      poolItems.forEach((poolItem: any) => {
+      for (const poolItem of poolItems) {
         const itemName = typeof poolItem === 'string' ? poolItem : poolItem.name;
-        if (!itemName) return;
+        if (!itemName) continue;
 
-        const bp = blueprintList.find((b: any) => (b.productName || "").toLowerCase() === itemName.toLowerCase());
-        if (bp && !rewards.some(existing => existing.id === bp.guid)) {
+        const bp = bpByLowerName.get(itemName.toLowerCase());
+        if (bp && !rewardIds.has(bp.guid)) {
+          rewardIds.add(bp.guid);
           rewards.push({ id: bp.guid, label: bp.productName });
         }
-      });
-    });
+      }
+    }
   }
 
-  private processPayouts(c: any, blueprintList: any[], rewards: any[]) {
-    c.payouts?.forEach((p: any) => {
+  private processPayouts(
+    c: any,
+    bpByGuid: Map<string, any>,
+    rewards: any[],
+    rewardIds: Set<string>
+  ) {
+    if (!Array.isArray(c.payouts)) return;
+    for (const p of c.payouts) {
       if (p.blueprintId) {
-        const bp = blueprintList.find((b: any) => b.guid === p.blueprintId);
-        if (bp && !rewards.some(r => r.id === bp.guid)) {
+        const bp = bpByGuid.get(p.blueprintId);
+        if (bp && !rewardIds.has(bp.guid)) {
+          rewardIds.add(bp.guid);
           rewards.push({ id: p.blueprintId, label: bp.productName });
         }
       }
-    });
+    }
   }
 
-  private processNameBasedMapping(cTitle: string, cDesc: string, blueprintList: any[], rewards: any[]) {
-    blueprintList.forEach((bp: any) => {
-      const bpName = (bp.productName || "").toLowerCase();
-      const cleanBpName = bpName.replaceAll(/\(.*\)/g, '').trim();
-      if (cleanBpName.length > 4 && (cTitle.includes(cleanBpName) || cDesc.includes(cleanBpName))) {
-        if (!rewards.some(r => r.id === bp.guid)) {
-          rewards.push({ id: bp.guid, label: bp.productName });
-        }
+  private processNameBasedMapping(
+    cTitle: string,
+    cDesc: string,
+    bpSearchEntries: Array<{ guid: string; label: string; cleanName: string }>,
+    rewards: any[],
+    rewardIds: Set<string>
+  ) {
+    for (const entry of bpSearchEntries) {
+      if (rewardIds.has(entry.guid)) continue;
+      if (cTitle.includes(entry.cleanName) || cDesc.includes(entry.cleanName)) {
+        rewardIds.add(entry.guid);
+        rewards.push({ id: entry.guid, label: entry.label });
       }
-    });
+    }
   }
 
   private transformMissions(contracts: any[], factions: any, missionsData: any, missionToBlueprints: Record<string, any[]>) {
@@ -236,24 +277,33 @@ export class SCMDBAdapter implements ISCDataFetcher {
   }
 
   private transformBlueprints(blueprintList: any[], contracts: any[], blueprintToMissions: Record<string, string[]>, mineableElements: any) {
+    const contractById = new Map<string, any>();
+    for (const c of contracts) {
+      if (c?.id) contractById.set(c.id, c);
+    }
+
+    const elementIdByName = new Map<string, string>();
+    for (const [elId, res] of Object.entries<any>(mineableElements || {})) {
+      if (res?.name && !elementIdByName.has(res.name)) {
+        elementIdByName.set(res.name, elId);
+      }
+    }
+
     return blueprintList.map((bp: any) => ({
       id: bp.guid,
       name: bp.productName,
       tag: bp.tag,
       type: bp.type,
       missions: (blueprintToMissions[bp.guid] || []).map((mId: string) => {
-        const matched = contracts.find((c: any) => c.id === mId);
+        const matched = contractById.get(mId);
         return { id: mId, name: matched?.debugName || 'MISSION' };
       }),
       parts: bp.tiers?.[0]?.slots?.map((slot: any) => {
         const option = slot.options?.[0];
         const resourceName = option?.resourceName || option?.name || option?.itemName || option?.itemGuid || 'Unknown';
-        const resourceMatch = Object.entries(mineableElements).find(
-          ([_, res]: [string, any]) => res.name === resourceName
-        );
         return {
           label: resourceName,
-          resourceId: resourceMatch?.[0] || null,
+          resourceId: elementIdByName.get(resourceName) || null,
           amount: option?.quantity || 0,
           type: option?.type
         };
@@ -267,6 +317,16 @@ export class SCMDBAdapter implements ISCDataFetcher {
     const locations = miningData.locations || [];
     const elementToLocations: Record<string, any[]> = {};
 
+    const compNameByElementGuid = new Map<string, string>();
+    for (const comp of Object.values<any>(compositions)) {
+      const parts = comp?.parts || comp?.elements || [];
+      for (const p of parts) {
+        if (p?.elementGuid && comp?.name && !compNameByElementGuid.has(p.elementGuid)) {
+          compNameByElementGuid.set(p.elementGuid, comp.name);
+        }
+      }
+    }
+
     locations.forEach((loc: any) => {
       this.processLocation(loc, miningData, elementToLocations);
     });
@@ -277,13 +337,7 @@ export class SCMDBAdapter implements ISCDataFetcher {
       const typesFound = Array.from(new Set(locs.map(l => l.miningType)));
       
       const data = mineableElements[id];
-      let name = data?.name;
-      if (!name) {
-        const compGuid = Object.keys(compositions).find(cId => 
-          (compositions[cId].parts || compositions[cId].elements || []).some((p: any) => p.elementGuid === id)
-        );
-        name = compGuid ? compositions[compGuid].name : id;
-      }
+      const name = data?.name || compNameByElementGuid.get(id) || id;
 
       const emInfo = EMISSION_DATA.find(e => name.toLowerCase().includes(e.name.toLowerCase()));
       return {

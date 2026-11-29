@@ -72,7 +72,7 @@ export class UexAPIAdapter {
   async fetchCommoditiesPrices(): Promise<any[]> {
     console.log('[UexAPI] Fetching commodities prices...');
     try {
-      const response = await axios.get(`${this.baseUrl}/commodities_prices_all`);
+      const response = await axios.get(`${this.baseUrl}/commodities_prices_all`, this.axiosConfig);
       return response.data?.data || [];
     } catch (err) {
       console.error('[UexAPI] Error fetching commodities prices:', err);
@@ -86,7 +86,7 @@ export class UexAPIAdapter {
   async fetchTerminals(): Promise<any[]> {
     console.log('[UexAPI] Fetching terminals...');
     try {
-      const response = await axios.get(`${this.baseUrl}/terminals`);
+      const response = await axios.get(`${this.baseUrl}/terminals`, this.axiosConfig);
       return response.data?.data || [];
     } catch (err) {
       console.error('[UexAPI] Error fetching terminals:', err);

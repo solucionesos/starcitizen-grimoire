@@ -6,6 +6,34 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export class WikiAPIAdapter implements IWikiDataFetcher {
   private readonly baseUrl = 'https://api.star-citizen.wiki/api/v2';
+  private readonly pageSize = 50; // Star Citizen Wiki API v2 caps per_page at 50
+  private readonly http = axios.create({
+    timeout: 15000,
+    headers: {
+      'User-Agent': 'StarGrimoire/1.0 (Ancalagon Oblivion Fleet)',
+      'Accept': 'application/json'
+    }
+  });
+
+  private async getWithRetry(url: string, retries = 2): Promise<any> {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        return await this.http.get(url);
+      } catch (err: any) {
+        const status = err?.response?.status;
+        const isRetryable = status === 429 || (status >= 500 && status < 600) || err?.code === 'ECONNABORTED' || err?.code === 'ETIMEDOUT';
+        if (!isRetryable || attempt === retries) {
+          throw err;
+        }
+        const retryAfterHeader = Number(err?.response?.headers?.['retry-after']);
+        const waitMs = !isNaN(retryAfterHeader) && retryAfterHeader > 0
+          ? Math.min(retryAfterHeader * 1000, 10000)
+          : 1200 * (attempt + 1);
+        console.warn(`[WikiAPI] Transient error (${status || err?.code}) on ${url}. Retrying in ${waitMs}ms...`);
+        await delay(waitMs);
+      }
+    }
+  }
 
   private extractUexPrices(item: any): UexPrice[] {
     const prices: UexPrice[] = [];
@@ -34,7 +62,7 @@ export class WikiAPIAdapter implements IWikiDataFetcher {
     console.log('[WikiAPI] Fetching ships...');
     do {
       try {
-        const response = await axios.get(`${this.baseUrl}/vehicles?limit=100&page=${page}&include=components`);
+        const response = await this.getWithRetry(`${this.baseUrl}/vehicles?limit=${this.pageSize}&page=${page}&include=components`);
         const data = response.data;
         lastPage = data.meta?.last_page || 1;
         
@@ -53,6 +81,7 @@ export class WikiAPIAdapter implements IWikiDataFetcher {
                   id: item.uuid,
                   name: baseName, // Use the cleaned name
                   className: item.class_name,
+                  ...(item.manufacturer?.name ? { manufacturer: item.manufacturer.name } : {}),
                   description: item.description?.es_ES || item.description?.en_EN || item.description || '',
                   ...(item.description ? { description_lore: item.description?.es_ES || item.description?.en_EN || item.description } : {}),
                   ...(item.msrp || (item.skus && item.skus[0]?.price) ? { msrp: item.msrp || (item.skus && item.skus[0]?.price) } : {}),
@@ -87,7 +116,7 @@ export class WikiAPIAdapter implements IWikiDataFetcher {
         }
         page++;
         if (page <= lastPage) {
-          await delay(1500 + Math.random() * 2000);
+          await delay(300 + Math.random() * 150);
         }
       } catch (err) {
         console.error('[WikiAPI] Error fetching ships:', err);
@@ -267,7 +296,7 @@ export class WikiAPIAdapter implements IWikiDataFetcher {
     console.log('[WikiAPI] Fetching vehicle weapons...');
     do {
       try {
-        const response = await axios.get(`${this.baseUrl}/items?filter[type]=WeaponGun&limit=100&page=${page}`);
+        const response = await this.getWithRetry(`${this.baseUrl}/items?filter[type]=WeaponGun&limit=${this.pageSize}&page=${page}`);
         const data = response.data;
         lastPage = data.meta?.last_page || 1;
 
@@ -293,7 +322,7 @@ export class WikiAPIAdapter implements IWikiDataFetcher {
         }
         page++;
         if (page <= lastPage) {
-          await delay(1500 + Math.random() * 2000);
+          await delay(300 + Math.random() * 150);
         }
       } catch (err) {
         console.error('[WikiAPI] Error fetching vehicle weapons:', err);
@@ -314,7 +343,7 @@ export class WikiAPIAdapter implements IWikiDataFetcher {
         let lastPage = 1;
         do {
           try {
-            const response = await axios.get(`${this.baseUrl}/items?filter[type]=${type}&limit=100&page=${page}`);
+            const response = await this.getWithRetry(`${this.baseUrl}/items?filter[type]=${type}&limit=${this.pageSize}&page=${page}`);
             const data = response.data;
             lastPage = data.meta?.last_page || 1;
 
@@ -333,7 +362,7 @@ export class WikiAPIAdapter implements IWikiDataFetcher {
             }
             page++;
             if (page <= lastPage) {
-              await delay(1500 + Math.random() * 1000);
+              await delay(300 + Math.random() * 150);
             }
           } catch (err) {
             console.error(`[WikiAPI] Error fetching components of type ${type}:`, err);
@@ -347,12 +376,9 @@ export class WikiAPIAdapter implements IWikiDataFetcher {
 
   async fetchMissionDetails(query: string): Promise<any> {
     try {
-      // The API uses query parameter for searching
-      console.log(`[WikiAPI] Fetching mission details for: ${query.substring(0,30)}...`);
-      const response = await axios.get(`${this.baseUrl}/missions?search=${encodeURIComponent(query)}`, { signal: AbortSignal.timeout(5000) });
+      const response = await this.http.get(`${this.baseUrl}/missions?search=${encodeURIComponent(query)}`, { timeout: 5000 });
       const data = response.data?.data;
       if (data && data.length > 0) {
-        // Find best match using fuzzy search (Levenshtein)
         let bestMatch = data[0];
         let bestScore = Infinity;
         for (const m of data) {
@@ -372,7 +398,7 @@ export class WikiAPIAdapter implements IWikiDataFetcher {
 
   async fetchItemDetails(query: string): Promise<any> {
     try {
-      const response = await axios.get(`${this.baseUrl}/items?search=${encodeURIComponent(query)}`);
+      const response = await this.http.get(`${this.baseUrl}/items?search=${encodeURIComponent(query)}`, { timeout: 5000 });
       const data = response.data.data;
       if (data && data.length > 0) {
         let bestMatch = data[0];

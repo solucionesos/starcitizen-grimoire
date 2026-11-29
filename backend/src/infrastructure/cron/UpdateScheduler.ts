@@ -5,19 +5,27 @@ export class UpdateScheduler {
   constructor(private syncDataUseCase: SyncGameDataUseCase) {}
 
   public start(): void {
-    // Every 6 hours check for updates
+    if (process.env.DISABLE_AUTO_SYNC === 'true') {
+      console.log('[Scheduler] Auto-sync disabled via DISABLE_AUTO_SYNC=true.');
+      return;
+    }
+
+    // Check for new LIVE patch every 6 hours (only downloads full data if version changed)
     cron.schedule('0 */6 * * *', async () => {
       console.log('[Scheduler] Checking for new game version...');
       try {
         await this.syncDataUseCase.execute();
       } catch (err: any) {
-        console.error('[Scheduler] Sync failed (Cloudflare block or offline). Relying on local cache.', err.message);
+        console.error('[Scheduler] Sync failed (upstream error or offline). Relying on local cache.', err?.message || err);
       }
     });
-    
-    // Initial check on startup gracefully handled
-    this.syncDataUseCase.execute().catch((err: any) => {
-      console.error('[Startup] Initial sync check failed. Continuing with existing data cache.', err.message);
-    });
+
+    // Defer startup version check by 30s so boot stays instant and non-blocking on low-RAM containers
+    const startupTimer = setTimeout(() => {
+      this.syncDataUseCase.execute().catch((err: any) => {
+        console.error('[Startup] Deferred sync check failed. Continuing with existing data cache.', err?.message || err);
+      });
+    }, 30_000);
+    startupTimer.unref?.();
   }
 }
