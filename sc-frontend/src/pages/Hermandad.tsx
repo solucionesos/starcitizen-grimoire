@@ -647,9 +647,17 @@ export const Hermandad: React.FC = () => {
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.3rem' }}>
-                          <strong style={{ fontFamily: 'var(--cinzel-font)', color: 'var(--text-main)' }}>
+                          <Link
+                            to={
+                              ship.ship_id && !ship.ship_id.startsWith('custom-')
+                                ? `/codice/arcas-estelares?id=${encodeURIComponent(ship.ship_id)}`
+                                : `/codice/arcas-estelares?search=${encodeURIComponent(ship.ship_name)}`
+                            }
+                            className="hover-underline"
+                            style={{ fontFamily: 'var(--cinzel-font)', color: 'var(--text-main)', fontWeight: 700, textDecoration: 'none' }}
+                          >
                             {ship.ship_name}
-                          </strong>
+                          </Link>
                           <TacticalTooltip text={statusMeta.description}>
                             <span
                               style={{
@@ -674,8 +682,20 @@ export const Hermandad: React.FC = () => {
                             «{ship.callsign}»
                           </div>
                         )}
-                        <div className="tabular-nums" style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
-                          Registrada: {formatAbyssalDate(ship.created_at, { prefixCycle: true })}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginTop: '0.3rem', flexWrap: 'wrap' }}>
+                          <span className="tabular-nums" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                            Registrada: {formatAbyssalDate(ship.created_at, { prefixCycle: true })}
+                          </span>
+                          <Link
+                            to={
+                              ship.ship_id && !ship.ship_id.startsWith('custom-')
+                                ? `/codice/arcas-estelares?id=${encodeURIComponent(ship.ship_id)}`
+                                : `/codice/arcas-estelares?search=${encodeURIComponent(ship.ship_name)}`
+                            }
+                            style={{ fontSize: '0.73rem', color: 'var(--secondary)', textDecoration: 'none', fontWeight: 600 }}
+                          >
+                            Ver en Códice →
+                          </Link>
                         </div>
                       </article>
                     );

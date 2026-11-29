@@ -43,6 +43,28 @@ export class JSONFileRepository implements IGameDataRepository {
           );
           fs.copyFileSync(bundledDbPath, this.filePath);
           this.cachedData = null;
+        } else if (fs.pathExistsSync(this.filePath)) {
+          // Reparar automáticamente si el volumen persistente perdió ships o vehicleComponents tras un sync parcial
+          const currentDb = fs.readJSONSync(this.filePath);
+          const curHasShips = Array.isArray(currentDb?.ships) && currentDb.ships.length > 0;
+          const curHasComps = Array.isArray(currentDb?.vehicleComponents) && currentDb.vehicleComponents.length > 0;
+          if (!curHasShips || !curHasComps) {
+            const bundledDb = fs.readJSONSync(bundledDbPath);
+            let repaired = false;
+            if (!curHasShips && Array.isArray(bundledDb?.ships) && bundledDb.ships.length > 0) {
+              currentDb.ships = bundledDb.ships;
+              repaired = true;
+            }
+            if (!curHasComps && Array.isArray(bundledDb?.vehicleComponents) && bundledDb.vehicleComponents.length > 0) {
+              currentDb.vehicleComponents = bundledDb.vehicleComponents;
+              repaired = true;
+            }
+            if (repaired) {
+              console.log('[JSONFileRepository] Reparando ships/vehicleComponents vacíos en db.json desde bundled_data');
+              fs.writeJSONSync(this.filePath, currentDb, { spaces: 2 });
+              this.cachedData = null;
+            }
+          }
         }
       }
 
@@ -94,8 +116,24 @@ export class JSONFileRepository implements IGameDataRepository {
   }
 
   async save(data: GameData): Promise<void> {
-    await fs.writeJSON(this.filePath, data, { spaces: 2 });
-    this.cachedData = data; // Invalidate and update cache immediately
+    const existing = await this.loadData();
+    const safeData: GameData = {
+      ...data,
+      ships:
+        Array.isArray(data.ships) && data.ships.length > 0
+          ? data.ships
+          : existing?.ships || [],
+      vehicleWeapons:
+        Array.isArray(data.vehicleWeapons) && data.vehicleWeapons.length > 0
+          ? data.vehicleWeapons
+          : existing?.vehicleWeapons || [],
+      vehicleComponents:
+        Array.isArray(data.vehicleComponents) && data.vehicleComponents.length > 0
+          ? data.vehicleComponents
+          : existing?.vehicleComponents || [],
+    };
+    await fs.writeJSON(this.filePath, safeData, { spaces: 2 });
+    this.cachedData = safeData; // Invalidate and update cache immediately
   }
 
   async getLatestVersion(): Promise<string | null> {

@@ -1762,9 +1762,18 @@ export const BrotherProfile: React.FC = () => {
                         >
                           <div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.35rem' }}>
-                              <strong style={{ fontFamily: 'var(--cinzel-font)', fontSize: '1rem', color: 'var(--text-main)' }}>
+                              <Link
+                                to={
+                                  ship.ship_id && !ship.ship_id.startsWith('custom-')
+                                    ? `/codice/arcas-estelares?id=${encodeURIComponent(ship.ship_id)}`
+                                    : `/codice/arcas-estelares?search=${encodeURIComponent(ship.ship_name)}`
+                                }
+                                className="hover-underline"
+                                style={{ fontFamily: 'var(--cinzel-font)', fontSize: '1rem', color: 'var(--text-main)', fontWeight: 700, textDecoration: 'none' }}
+                                title="Ver ficha técnica en El Códice — Arcas Estelares"
+                              >
                                 {ship.ship_name}
-                              </strong>
+                              </Link>
 
                               <TacticalTooltip text={statusMeta.description}>
                                 <span
@@ -1794,8 +1803,20 @@ export const BrotherProfile: React.FC = () => {
                               </div>
                             )}
 
-                            <div className="tabular-nums" style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
-                              Registrada: {formatAbyssalDate(ship.created_at, { prefixCycle: true })}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
+                              <span className="tabular-nums" style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                                Registrada: {formatAbyssalDate(ship.created_at, { prefixCycle: true })}
+                              </span>
+                              <Link
+                                to={
+                                  ship.ship_id && !ship.ship_id.startsWith('custom-')
+                                    ? `/codice/arcas-estelares?id=${encodeURIComponent(ship.ship_id)}`
+                                    : `/codice/arcas-estelares?search=${encodeURIComponent(ship.ship_name)}`
+                                }
+                                style={{ fontSize: '0.75rem', color: 'var(--secondary)', textDecoration: 'none', fontWeight: 600 }}
+                              >
+                                Ver en Códice →
+                              </Link>
                             </div>
                           </div>
 
