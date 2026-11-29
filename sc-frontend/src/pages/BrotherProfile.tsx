@@ -211,9 +211,7 @@ export const BrotherProfile: React.FC = () => {
   const [loadingShips, setLoadingShips] = useState(false);
   const [catalogShips, setCatalogShips] = useState<Ship[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
-  const [shipQuery, setShipQuery] = useState('');
-  const [selectedCatalogShip, setSelectedCatalogShip] = useState<Ship | null>(null);
-  const [showShipSuggestions, setShowShipSuggestions] = useState(false);
+  const [selectedCatalogShipId, setSelectedCatalogShipId] = useState<string>('');
   const [shipCallsign, setShipCallsign] = useState('');
   const [shipStatus, setShipStatus] = useState<MemberShipStatus>('operativa');
   const [savingShip, setSavingShip] = useState(false);
@@ -354,21 +352,26 @@ export const BrotherProfile: React.FC = () => {
     };
   }, [activeTab, isApproved, catalogLoaded]);
 
-  const filteredCatalogShips = useMemo(() => {
-    const q = shipQuery.trim().toLowerCase();
-    if (!q) return [];
-    return catalogShips
-      .filter((ship) => {
-        const mfr = resolveCatalogManufacturer(ship).toLowerCase();
-        const cls = resolveCatalogClass(ship).toLowerCase();
-        return (
-          ship.name.toLowerCase().includes(q) ||
-          mfr.includes(q) ||
-          cls.includes(q)
-        );
-      })
-      .slice(0, 10);
-  }, [catalogShips, shipQuery]);
+  const selectedCatalogShip = useMemo(
+    () => catalogShips.find((s) => s.id === selectedCatalogShipId) ?? null,
+    [catalogShips, selectedCatalogShipId],
+  );
+
+  const groupedCatalogShips = useMemo(() => {
+    const groups = new Map<string, Ship[]>();
+    for (const ship of catalogShips) {
+      const mfr = resolveCatalogManufacturer(ship);
+      const list = groups.get(mfr) ?? [];
+      list.push(ship);
+      groups.set(mfr, list);
+    }
+    return Array.from(groups.entries())
+      .sort(([a], [b]) => a.localeCompare(b, 'es'))
+      .map(([manufacturer, ships]) => ({
+        manufacturer,
+        ships: [...ships].sort((a, b) => a.name.localeCompare(b.name, 'es')),
+      }));
+  }, [catalogShips]);
 
   const openEditForm = () => {
     if (!user) return;
@@ -424,33 +427,25 @@ export const BrotherProfile: React.FC = () => {
     }
   };
 
-  const handleSelectCatalogShip = (ship: Ship) => {
-    setSelectedCatalogShip(ship);
-    setShipQuery(ship.name);
-    setShowShipSuggestions(false);
-  };
-
   const handleCreateShip = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedName = (selectedCatalogShip?.name || shipQuery).trim();
-    if (!trimmedName) {
-      showToast('Selecciona o escribe el modelo del Arca Estelar antes de consagrarla.', 'error');
+    if (!selectedCatalogShip) {
+      showToast('Elige un Arca Estelar del listado del Códice antes de consagrarla.', 'error');
       return;
     }
 
     setSavingShip(true);
     try {
       const res = await createMyShip({
-        ship_id: selectedCatalogShip?.id || trimmedName.toLowerCase().replace(/\s+/g, '-'),
-        ship_name: trimmedName,
-        manufacturer: selectedCatalogShip ? resolveCatalogManufacturer(selectedCatalogShip) : undefined,
-        ship_class: selectedCatalogShip ? resolveCatalogClass(selectedCatalogShip) : undefined,
+        ship_id: selectedCatalogShip.id,
+        ship_name: selectedCatalogShip.name,
+        manufacturer: resolveCatalogManufacturer(selectedCatalogShip),
+        ship_class: resolveCatalogClass(selectedCatalogShip),
         callsign: shipCallsign.trim() || null,
         status: shipStatus,
       });
       setMyShips((prev) => [res.ship, ...prev]);
-      setShipQuery('');
-      setSelectedCatalogShip(null);
+      setSelectedCatalogShipId('');
       setShipCallsign('');
       setShipStatus('operativa');
       showToast(`Arca Estelar «${res.ship.ship_name}» consagrada en tu Hangar.`, 'success');
@@ -1565,88 +1560,47 @@ export const BrotherProfile: React.FC = () => {
 
                 <form onSubmit={handleCreateShip} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem', alignItems: 'start' }}>
-                    <div
-                      style={{ position: 'relative' }}
-                      onBlur={(e) => {
-                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                          setShowShipSuggestions(false);
-                        }
-                      }}
-                    >
+                    <div>
                       <label
-                        htmlFor="hangar-ship-search"
+                        htmlFor="hangar-ship-select"
                         style={{ fontSize: '0.78rem', color: 'var(--secondary)', display: 'block', marginBottom: '0.35rem', fontWeight: 700 }}
                       >
-                        Modelo del Arca Estelar (Catálogo Star Citizen)
+                        Arca Estelar (Códice Star Citizen)
                       </label>
-                      <input
-                        id="hangar-ship-search"
-                        name="ship_search"
-                        type="text"
-                        className="search-input"
-                        value={shipQuery}
-                        onChange={(e) => {
-                          setShipQuery(e.target.value);
-                          setSelectedCatalogShip(null);
-                          setShowShipSuggestions(true);
-                        }}
-                        onFocus={() => setShowShipSuggestions(true)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Escape') {
-                            setShowShipSuggestions(false);
-                          }
-                        }}
-                        placeholder="Ej. Aegis Redeemer, Cutlass Black…"
-                        autoComplete="off"
-                        spellCheck={false}
+                      <select
+                        id="hangar-ship-select"
+                        name="ship_id"
+                        className="select-filter"
+                        value={selectedCatalogShipId}
+                        onChange={(e) => setSelectedCatalogShipId(e.target.value)}
                         required
-                      />
+                      >
+                        <option value="">
+                          {catalogLoaded
+                            ? `— Selecciona una nave del Códice (${catalogShips.length}) —`
+                            : 'Cargando catálogo de Arcas Estelares…'}
+                        </option>
+                        {groupedCatalogShips.map((group) => (
+                          <optgroup key={group.manufacturer} label={group.manufacturer}>
+                            {group.ships.map((ship) => (
+                              <option key={ship.id} value={ship.id}>
+                                {ship.name} ({resolveCatalogClass(ship)})
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
                       {selectedCatalogShip && (
-                        <div style={{ fontSize: '0.74rem', color: 'var(--status-ok)', marginTop: '0.25rem' }}>
-                          Catálogo: {resolveCatalogManufacturer(selectedCatalogShip)} ·{' '}
-                          {resolveCatalogClass(selectedCatalogShip)}
-                        </div>
-                      )}
-
-                      {showShipSuggestions && filteredCatalogShips.length > 0 && (
-                        <div
-                          id="hangar-ship-listbox"
-                          role="listbox"
-                          aria-label="Coincidencias del catálogo de naves"
-                          className="surface-monolith"
-                          style={{
-                            position: 'absolute',
-                            top: 'calc(100% + 4px)',
-                            left: 0,
-                            right: 0,
-                            padding: '0.35rem',
-                            zIndex: 50,
-                            maxHeight: '260px',
-                            overflowY: 'auto',
-                            boxShadow: '0 14px 32px rgba(0, 0, 0, 0.85)',
-                          }}
-                        >
-                          {filteredCatalogShips.map((ship) => {
-                            const mfr = resolveCatalogManufacturer(ship);
-                            const cls = resolveCatalogClass(ship);
-                            return (
-                              <button
-                                key={ship.id}
-                                type="button"
-                                role="option"
-                                aria-selected={selectedCatalogShip?.id === ship.id}
-                                className="nav-dropdown-item"
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => handleSelectCatalogShip(ship)}
-                                style={{ padding: '0.5rem 0.65rem' }}
-                              >
-                                <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>{ship.name}</span>
-                                <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                                  {mfr} · {cls}
-                                </span>
-                              </button>
-                            );
-                          })}
+                        <div style={{ fontSize: '0.74rem', color: 'var(--status-ok)', marginTop: '0.25rem', display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          <span>
+                            {resolveCatalogManufacturer(selectedCatalogShip)} · {resolveCatalogClass(selectedCatalogShip)}
+                          </span>
+                          <Link
+                            to={`/codice/arcas-estelares?id=${encodeURIComponent(selectedCatalogShip.id)}`}
+                            style={{ color: 'var(--secondary)', textDecoration: 'none', fontWeight: 600 }}
+                          >
+                            Ver ficha →
+                          </Link>
                         </div>
                       )}
                     </div>
