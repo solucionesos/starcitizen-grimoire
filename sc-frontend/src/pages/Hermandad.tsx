@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../context/useAuth';
 import { getHermandad, getHermanoByHandle } from '../api/client';
 import { DualLabel, TacticalTooltip } from '../components/DualLabel';
+import CharacterPortrait from '../components/CharacterPortrait';
 import { useToast } from '../components/AbyssalToast';
 import DragonIcon from '../components/DragonIcon';
 import {
@@ -281,20 +282,13 @@ export const Hermandad: React.FC = () => {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.75rem', flexWrap: 'wrap' }}>
-            <img
-              src={member.discord_avatar || 'https://cdn.discordapp.com/embed/avatars/0.png'}
+            <CharacterPortrait
+              src={member.avatar_url || member.discord_avatar}
               alt={`Avatar de ${member.display_name}`}
-              width={100}
-              height={100}
-              style={{
-                width: '100px',
-                height: '100px',
-                borderRadius: '50%',
-                objectFit: 'cover',
-                border: `3px solid ${rankMeta.cssVar}`,
-                boxShadow: `0 0 24px ${rankMeta.color}40`,
-                flexShrink: 0,
-              }}
+              size={100}
+              borderColor={rankMeta.cssVar}
+              borderWidth={3}
+              boxShadow={`0 0 24px ${rankMeta.color}40`}
             />
 
             <div style={{ flex: 1, minWidth: '250px' }}>
@@ -1080,20 +1074,11 @@ export const Hermandad: React.FC = () => {
                         >
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', marginBottom: '0.75rem' }}>
-                              <img
-                                src={member.discord_avatar || 'https://cdn.discordapp.com/embed/avatars/0.png'}
+                              <CharacterPortrait
+                                src={member.avatar_url || member.discord_avatar}
                                 alt={`Avatar de ${member.display_name}`}
-                                width={52}
-                                height={52}
-                                loading="lazy"
-                                style={{
-                                  width: '52px',
-                                  height: '52px',
-                                  borderRadius: '50%',
-                                  objectFit: 'cover',
-                                  border: `2px solid ${rank.cssVar}`,
-                                  flexShrink: 0,
-                                }}
+                                size={52}
+                                borderColor={rank.cssVar}
                               />
                               <div style={{ minWidth: 0 }}>
                                 <div

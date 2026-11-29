@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import crypto from 'node:crypto';
 import { optionalAuth, requireApproved, AuthenticatedRequest } from '../auth/authMiddleware.js';
 import { resolveUserRank } from '../auth/authService.js';
+import { resolveCharacterAvatar } from '../auth/characterAvatars.js';
 import { db } from '../database/sqlite.js';
 import { IGameDataRepository } from '../../domain/ports/IGameDataRepository.js';
 
@@ -23,11 +24,13 @@ function buildPublicMember(
   ships: any[],
   includeSensitiveOpsec: boolean
 ) {
+  const resolvedAvatar = resolveCharacterAvatar(u);
   const base: Record<string, any> = {
     id: u.id,
     display_name: u.display_name,
     rsi_handle: u.rsi_handle || null,
-    discord_avatar: u.discord_avatar || null,
+    avatar_url: resolvedAvatar,
+    discord_avatar: resolvedAvatar,
     status: u.status,
     role: u.role,
     rank: resolveUserRank(u.rank_id, u.status),

@@ -48,9 +48,38 @@ export class JSONFileRepository implements IGameDataRepository {
 
       const cronTarget = path.join(path.dirname(this.filePath), 'chronicles.json');
       const cronBundled = path.join(process.cwd(), 'bundled_data/chronicles.json');
-      if (!fs.pathExistsSync(cronTarget) && fs.pathExistsSync(cronBundled)) {
-        fs.ensureDirSync(path.dirname(cronTarget));
-        fs.copyFileSync(cronBundled, cronTarget);
+      if (fs.pathExistsSync(cronBundled)) {
+        if (!fs.pathExistsSync(cronTarget)) {
+          fs.ensureDirSync(path.dirname(cronTarget));
+          fs.copyFileSync(cronBundled, cronTarget);
+        } else {
+          // Sincronizar actors faltantes en crónicas existentes y añadir crónicas nuevas del bundle
+          const currentList = fs.readJSONSync(cronTarget);
+          const bundledList = fs.readJSONSync(cronBundled);
+          if (Array.isArray(currentList) && Array.isArray(bundledList)) {
+            const bundledById = new Map<number, any>(bundledList.map((c: any) => [Number(c.id), c]));
+            let changed = false;
+            const merged = currentList.map((c: any) => {
+              const b = bundledById.get(Number(c.id));
+              if (b && Array.isArray(b.actors) && (!Array.isArray(c.actors) || c.actors.length === 0)) {
+                changed = true;
+                return { ...c, actors: b.actors };
+              }
+              return c;
+            });
+            const existingIds = new Set(merged.map((c: any) => Number(c.id)));
+            for (const b of bundledList) {
+              if (!existingIds.has(Number(b.id))) {
+                merged.push(b);
+                changed = true;
+              }
+            }
+            if (changed) {
+              fs.writeJSONSync(cronTarget, merged, { spaces: 2 });
+              this.cachedChronicles = null;
+            }
+          }
+        }
       }
     } catch (err) {
       console.error('[JSONFileRepository] Error sincronizando bundled_data:', err);

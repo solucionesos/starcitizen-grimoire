@@ -14,6 +14,7 @@ import {
   HttpError,
   AuthenticatedRequest,
 } from '../auth/authMiddleware.js';
+import { resolveCharacterAvatar } from '../auth/characterAvatars.js';
 import { db } from '../database/sqlite.js';
 
 export const authRouter = Router();
@@ -129,7 +130,7 @@ authRouter.get('/ranks', (_req: Request, res: Response) => {
 authRouter.get('/roster', requireApproved, (_req: AuthenticatedRequest, res: Response) => {
   const brothers = db
     .prepare(
-      `SELECT id, display_name, rsi_handle, discord_avatar, role, rank_id, rank_level, cargo, specialties,
+      `SELECT id, display_name, rsi_handle, avatar_url, discord_avatar, role, rank_id, rank_level, cargo, specialties,
               home_system, combat_role, is_discord_linked
        FROM users
        WHERE status = 'approved'
@@ -147,8 +148,11 @@ authRouter.get('/roster', requireApproved, (_req: AuthenticatedRequest, res: Res
         parsedSpecialties = [];
       }
     }
+    const resolvedAvatar = resolveCharacterAvatar(u);
     return {
       ...u,
+      avatar_url: resolvedAvatar,
+      discord_avatar: resolvedAvatar,
       is_discord_linked: Boolean(u.is_discord_linked),
       home_system: u.home_system || 'Pyro',
       combat_role: u.combat_role || 'Vanguardia',
@@ -185,11 +189,13 @@ function buildSelfProfile(user: any) {
     }
   }
 
+  const resolvedAvatar = resolveCharacterAvatar(user);
   return {
     id: user.id,
     discord_id: user.discord_id,
     discord_username: user.discord_username,
-    discord_avatar: user.discord_avatar,
+    avatar_url: resolvedAvatar,
+    discord_avatar: resolvedAvatar,
     display_name: user.display_name,
     rsi_handle: user.rsi_handle,
     status: user.status,

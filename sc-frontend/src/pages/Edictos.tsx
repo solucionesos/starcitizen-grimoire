@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
+import CharacterPortrait from '../components/CharacterPortrait';
 import {
   createCrusade,
   createObjective,
@@ -1402,13 +1403,11 @@ export const Edictos: React.FC = () => {
                                     borderRadius: '4px',
                                   }}
                                 >
-                                  <img
-                                    src={member.discord_avatar || 'https://cdn.discordapp.com/embed/avatars/0.png'}
+                                  <CharacterPortrait
+                                    src={member.discord_avatar}
                                     alt={member.display_name || 'Hermano'}
-                                    width={28}
-                                    height={28}
-                                    loading="lazy"
-                                    style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                                    size={28}
+                                    borderWidth={1}
                                   />
                                   <div style={{ minWidth: 0 }}>
                                     <Link

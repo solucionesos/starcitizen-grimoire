@@ -14,6 +14,7 @@ import logo from './assets/logo.png';
 import { getCouncilUsers, getVersion } from './api/client';
 import { TERMINOLOGY, type TermEntry } from './constants/terminology';
 import { AbyssalToastProvider } from './components/AbyssalToast';
+import CharacterPortrait from './components/CharacterPortrait';
 import DualLabel from './components/DualLabel';
 import Home from './pages/Home';
 import Recipes from './pages/Recipes';
@@ -410,19 +411,11 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
         }}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
-          <img
-            src={user.discord_avatar || 'https://cdn.discordapp.com/embed/avatars/0.png'}
+          <CharacterPortrait
+            src={user.avatar_url || user.discord_avatar}
             alt={user.display_name}
-            width={32}
-            height={32}
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '50%',
-              border: `2px solid ${rankColor}`,
-              objectFit: 'cover',
-              flexShrink: 0,
-            }}
+            size={32}
+            borderColor={rankColor}
           />
           <span style={{ textAlign: 'left', minWidth: 0 }}>
             <span

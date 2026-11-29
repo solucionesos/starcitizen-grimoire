@@ -32,6 +32,7 @@ import {
 } from '../../constants/terminology';
 import { useToast } from '../AbyssalToast';
 import DualLabel, { TacticalTooltip } from '../DualLabel';
+import CharacterPortrait from '../CharacterPortrait';
 import SealConfirmModal from '../SealConfirmModal';
 import MemberEditModal from './MemberEditModal';
 import MergeDiscordModal from './MergeDiscordModal';
@@ -386,40 +387,13 @@ const ConcilioPersonalTab: React.FC<ConcilioPersonalTabProps> = ({
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
-                    {candidate.discord_avatar ? (
-                      <img
-                        src={candidate.discord_avatar}
-                        alt={`Avatar de ${candidate.display_name}`}
-                        width={42}
-                        height={42}
-                        loading="lazy"
-                        style={{
-                          borderRadius: '50%',
-                          border: '1px solid rgba(212, 175, 55, 0.45)',
-                          objectFit: 'cover',
-                          flexShrink: 0,
-                        }}
-                      />
-                    ) : (
-                      <div
-                        aria-hidden="true"
-                        style={{
-                          width: '42px',
-                          height: '42px',
-                          borderRadius: '50%',
-                          border: '1px solid rgba(212, 175, 55, 0.35)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: 'var(--secondary)',
-                          fontFamily: 'var(--cinzel-font)',
-                          fontWeight: 700,
-                          flexShrink: 0,
-                        }}
-                      >
-                        ☩
-                      </div>
-                    )}
+                    <CharacterPortrait
+                      src={candidate.avatar_url || candidate.discord_avatar}
+                      alt={`Avatar de ${candidate.display_name}`}
+                      size={42}
+                      borderColor="rgba(212, 175, 55, 0.45)"
+                      borderWidth={1}
+                    />
                     <div style={{ minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                         <strong style={{ color: 'var(--text-main)', fontSize: '1rem' }}>

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { useAltar } from '../context/useAltar';
+import CharacterPortrait from '../components/CharacterPortrait';
 import {
   api,
   createMyShip,
@@ -652,20 +653,13 @@ export const BrotherProfile: React.FC = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.75rem', flexWrap: 'wrap' }}>
-          <img
-            src={user.discord_avatar || 'https://cdn.discordapp.com/embed/avatars/0.png'}
+          <CharacterPortrait
+            src={user.avatar_url || user.discord_avatar}
             alt={`Avatar de ${user.display_name}`}
-            width={100}
-            height={100}
-            style={{
-              width: '100px',
-              height: '100px',
-              borderRadius: '50%',
-              objectFit: 'cover',
-              border: `3px solid ${rankCssVar}`,
-              boxShadow: `0 0 24px ${rankColorHex}40`,
-              flexShrink: 0,
-            }}
+            size={100}
+            borderColor={rankCssVar}
+            borderWidth={3}
+            boxShadow={`0 0 24px ${rankColorHex}40`}
           />
 
           <div style={{ flex: 1, minWidth: '250px' }}>

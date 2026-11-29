@@ -204,6 +204,20 @@ export function initDatabase() {
   if (!userCols.has('combat_role')) {
     db.exec("ALTER TABLE users ADD COLUMN combat_role TEXT NOT NULL DEFAULT 'Vanguardia'");
   }
+  if (!userCols.has('avatar_url')) {
+    db.exec("ALTER TABLE users ADD COLUMN avatar_url TEXT DEFAULT '/characters/sectario.png'");
+  }
+
+  // Asignar retratos de flota a cuentas existentes que aún no tengan avatar_url configurado
+  db.exec(`
+    UPDATE users SET avatar_url = '/characters/ancalagon.png' WHERE id = 'usr-quaker-heraldo' AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
+    UPDATE users SET avatar_url = '/characters/enanimus.png' WHERE id = 'usr-enanimus-profeta' AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
+    UPDATE users SET avatar_url = '/characters/denoxx.png' WHERE id = 'usr-denoxx-profeta' AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
+    UPDATE users SET avatar_url = '/characters/longhinus.png' WHERE id = 'usr-longhinus-profeta' AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
+    UPDATE users SET avatar_url = '/characters/teddy.png' WHERE id = 'usr-afol86-voz' AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
+    UPDATE users SET avatar_url = '/characters/phillip.png' WHERE id = 'usr-unknown-portador' AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
+    UPDATE users SET avatar_url = '/characters/sectario.png' WHERE avatar_url IS NULL OR avatar_url = '';
+  `);
 
   // Idempotent backfill for real Discord accounts (never overwrites roster_* or org_* placeholders)
   db.exec(`

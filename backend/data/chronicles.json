@@ -23,6 +23,13 @@
         "text": "Se dieron cuenta de que Stanton, con sus cuatro mundos habitables y su aparente estabilidad, era solo una <strong style=\"color: var(--text-main)\">fachada</strong> —un microcosmos donde la ley existe solo en nombre, y la justicia depende de quién pague por ella.",
         "muted": true
       }
+    ],
+    "actors": [
+      {
+        "name": "La Hermandad",
+        "role": "Concilio del Vacío",
+        "avatar": "/characters/sectario.png"
+      }
     ]
   },
   {
@@ -68,6 +75,13 @@
           }
         ]
       }
+    ],
+    "actors": [
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
+      }
     ]
   },
   {
@@ -96,6 +110,13 @@
       {
         "type": "quote",
         "text": "El orden no colapsa cuando es atacado.<br /><span style=\"color: var(--text-main); font-size: 0.9rem\">Colapsa cuando se ve obligado a revelar lo que teme.</span>"
+      }
+    ],
+    "actors": [
+      {
+        "name": "La Hermandad",
+        "role": "Concilio del Vacío",
+        "avatar": "/characters/sectario.png"
       }
     ]
   },
@@ -203,6 +224,33 @@
         "type": "quote",
         "text": "El orden no colapsa cuando es atacado.<br /><span style=\"color: var(--text-main); font-size: 0.9rem\">Colapsa cuando se ve obligado a revelar lo que teme.</span>"
       }
+    ],
+    "actors": [
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
+      },
+      {
+        "name": "Denoxx",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/denoxx.png"
+      },
+      {
+        "name": "Longhinus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/longhinus.png"
+      },
+      {
+        "name": "Afol86 (Teddy)",
+        "role": "Voz del Abismo",
+        "avatar": "/characters/teddy.png"
+      },
+      {
+        "name": "Unknown-t20 (Phillip)",
+        "role": "Portador de Ceniza",
+        "avatar": "/characters/phillip.png"
+      }
     ]
   },
   {
@@ -254,6 +302,38 @@
         "type": "p",
         "text": "Ahora extraigo recursos de roca fría bajo vigilancia constante, con el eco de ese disparo repitiéndose una y otra vez en el silencio del pozo.",
         "muted": true
+      }
+    ],
+    "actors": [
+      {
+        "name": "Longhinus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/longhinus.png"
+      },
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
+      },
+      {
+        "name": "Denoxx",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/denoxx.png"
+      },
+      {
+        "name": "Enanimus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/enanimus.png"
+      },
+      {
+        "name": "Unknown-t20 (Phillip)",
+        "role": "Portador de Ceniza",
+        "avatar": "/characters/phillip.png"
+      },
+      {
+        "name": "Kannabistian420",
+        "role": "Iniciado del Vacío",
+        "avatar": "/characters/sectario.png"
       }
     ]
   },
@@ -380,6 +460,18 @@
       {
         "type": "quote",
         "text": "☩ IN NOMINI OBLIVIONIS ☩"
+      }
+    ],
+    "actors": [
+      {
+        "name": "Longhinus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/longhinus.png"
+      },
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
       }
     ]
   },
@@ -516,6 +608,18 @@
       {
         "type": "quote",
         "text": "☩ IN NOMINI OBLIVIONIS ☩"
+      }
+    ],
+    "actors": [
+      {
+        "name": "Enanimus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/enanimus.png"
+      },
+      {
+        "name": "Teodel",
+        "role": "El Desinformante",
+        "avatar": "/characters/sectario.png"
       }
     ]
   },
@@ -700,6 +804,28 @@
         "type": "quote",
         "text": "☩ IN NOMINI OBLIVIONIS ☩"
       }
+    ],
+    "actors": [
+      {
+        "name": "Longhinus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/longhinus.png"
+      },
+      {
+        "name": "Enanimus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/enanimus.png"
+      },
+      {
+        "name": "Unknown-t20 (Phillip)",
+        "role": "Portador de Ceniza",
+        "avatar": "/characters/phillip.png"
+      },
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
+      }
     ]
   },
   {
@@ -770,6 +896,23 @@
       {
         "type": "quote",
         "text": "☩ IN NOMINI OBLIVIONIS ☩"
+      }
+    ],
+    "actors": [
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
+      },
+      {
+        "name": "Afol86 (Teddy)",
+        "role": "Voz del Abismo",
+        "avatar": "/characters/teddy.png"
+      },
+      {
+        "name": "Unknown-t20 (Phillip)",
+        "role": "Portador de Ceniza",
+        "avatar": "/characters/phillip.png"
       }
     ]
   },
@@ -859,6 +1002,13 @@
       {
         "type": "quote",
         "text": "☩ IN NOMINI OBLIVIONIS ☩"
+      }
+    ],
+    "actors": [
+      {
+        "name": "La Hermandad",
+        "role": "Concilio del Vacío",
+        "avatar": "/characters/sectario.png"
       }
     ]
   },
@@ -997,6 +1147,28 @@
         "type": "quote",
         "text": "☩ IN NOMINI OBLIVIONIS 🐉 ☩"
       }
+    ],
+    "actors": [
+      {
+        "name": "Longhinus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/longhinus.png"
+      },
+      {
+        "name": "Enanimus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/enanimus.png"
+      },
+      {
+        "name": "Pachinko",
+        "role": "Iniciado del Vacío",
+        "avatar": "/characters/sectario.png"
+      },
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
+      }
     ]
   },
   {
@@ -1128,6 +1300,33 @@
         "type": "quote",
         "text": "☩ IN NOMINI OBLIVIONIS 🐉 ☩"
       }
+    ],
+    "actors": [
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
+      },
+      {
+        "name": "Enanimus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/enanimus.png"
+      },
+      {
+        "name": "Longhinus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/longhinus.png"
+      },
+      {
+        "name": "Afol86 (Teddy)",
+        "role": "Voz del Abismo",
+        "avatar": "/characters/teddy.png"
+      },
+      {
+        "name": "GamerKun",
+        "role": "Iniciado del Vacío",
+        "avatar": "/characters/sectario.png"
+      }
     ]
   },
   {
@@ -1201,6 +1400,341 @@
       {
         "type": "quote",
         "text": "La sangre de uno es la visión de muchos. La entropía no olvida la entrega.<br /><br /><span style=\"color: var(--text-main); font-size: 0.9rem;\">☩ IN NOMINI OBLIVIONIS 🐉 ☩</span>"
+      }
+    ],
+    "actors": [
+      {
+        "name": "Longhinus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/longhinus.png"
+      },
+      {
+        "name": "Enanimus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/enanimus.png"
+      },
+      {
+        "name": "Pachinko",
+        "role": "Iniciado del Vacío",
+        "avatar": "/characters/sectario.png"
+      },
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "title": "CRÓNICA XIV",
+    "subtitle": "LA VESTIDURA DEL PROFETA (TESTIMONIO DE LONGHINUS)",
+    "date": "22 Nov 2956",
+    "dateSort": 1795377600000,
+    "classification": "Edicto Sagrado",
+    "icon": "dragon",
+    "color": "var(--secondary)",
+    "blocks": [
+      {
+        "type": "header",
+        "icon": "☩",
+        "title": "I. La consagración entre las nubes"
+      },
+      {
+        "type": "p",
+        "text": "Todo comenzó el pasado domingo <strong style=\"color: var(--secondary)\">22 de Noviembre de 2956</strong>, con un aviso del profeta <strong style=\"color: var(--secondary)\">Ancalagon</strong>."
+      },
+      {
+        "type": "p",
+        "text": "En Orison, la gran ciudad suspendida entre las nubes, se estaba librando un enfrentamiento contra un grupo conocido como <em>Los Nueve Colas</em>. Aquellos sujetos mantenían parte de la ciudad bajo asedio y, según los informes, portaban armaduras que podían ser de gran interés para nuestra Hermandad."
+      },
+      {
+        "type": "p",
+        "text": "Pero había algo más.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "El líder de aquella facción poseía un artefacto, una reliquia que podría resultar de gran utilidad para nuestros propósitos. Para mí, además, aquella incursión representaba una oportunidad que llevaba tiempo esperando: renovar mi antigua armadura y obtener una vestidura digna de las nuevas exigencias de combate."
+      },
+      {
+        "type": "p",
+        "text": "<strong style=\"color: var(--secondary)\">Ancalagon</strong> también nos advirtió de algo más inquietante. Existían sospechas de que <strong style=\"color: var(--primary)\">el Vacío</strong> podía intervenir durante la operación. En una incursión anterior algo había sucedido, y aunque no siempre se manifestaba, su presencia nunca podía descartarse."
+      },
+      {
+        "type": "quote",
+        "text": "El Vacío siempre está."
+      },
+      {
+        "type": "p",
+        "text": "Así fue como reunimos un equipo de vanguardia compuesto por el profeta <strong style=\"color: var(--secondary)\">Ancalagon</strong>, los hermanos de guerra <strong style=\"color: var(--secondary)\">Enanimus</strong>, <strong style=\"color: var(--primary)\">Afol86</strong>, también conocido como <em>Teddy</em>, y <strong style=\"color: var(--secondary)\">Longhinus</strong>, Profeta de la Ruina, quien protagonizó, narró y documentó estas crónicas."
+      },
+      {
+        "type": "p",
+        "text": "No éramos altruistas. Nuestra intervención no respondía únicamente al deseo de ayudar a los habitantes de Orison. La situación nos brindaba una oportunidad perfecta: bajo el pretexto de prestar ayuda y colaborar en la recuperación de la ciudad, podíamos acceder legítimamente a las zonas afectadas por el asedio y buscar aquello que realmente nos interesaba: las piezas de armadura y la reliquia que estaba en posesión del líder de los Nueve Colas. La ayuda era nuestra puerta de entrada; nuestros verdaderos objetivos eran otros.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "Pero antes de partir, mis hermanos de guerra me hicieron una advertencia."
+      },
+      {
+        "type": "p",
+        "text": "Para ser digno de mi nueva armadura debía dejar atrás mi antiguo equipo y enfrentarme a aquella incursión lo más ligero posible. No bastaba con conseguir una nueva vestidura; debía demostrar que era merecedor de portarla."
+      },
+      {
+        "type": "p",
+        "text": "Y así comenzó nuestra travesía.",
+        "muted": true
+      },
+      {
+        "type": "header",
+        "icon": "☁️",
+        "title": "II. La ciudad entre las nubes"
+      },
+      {
+        "type": "p",
+        "text": "Orison es un lugar peculiar. Una gigantesca ciudad aérea formada por enormes plataformas suspendidas sobre las nubes, conectadas mediante puentes y estructuras que parecen desafiar cualquier lógica arquitectónica."
+      },
+      {
+        "type": "p",
+        "text": "Solo pensar en cómo desplazarse de una plataforma a otra ya resultaba suficiente para provocar un dolor de cabeza.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "Pero aquel día la ciudad no ofrecía su habitual belleza."
+      },
+      {
+        "type": "p",
+        "text": "Partes de sus plataformas estaban en llamas, otras habían quedado reducidas a ruinas y los heridos se encontraban dispersos por todas partes. El asedio de los Nueve Colas había dejado una profunda marca en la ciudad."
+      },
+      {
+        "type": "p",
+        "text": "Se nos solicitó prestar ayuda en todo lo que estuviera a nuestro alcance. Y eso hicimos."
+      },
+      {
+        "type": "p",
+        "text": "Avanzamos eliminando, paso a paso, a todo enemigo que se cruzaba en nuestro camino. Durante horas recorrimos las plataformas, atravesamos puentes aéreos y utilizamos los restos de naves destrozadas como puntos de avance."
+      },
+      {
+        "type": "p",
+        "text": "La operación nos llevó hasta una nave colosal: un <em>Ironclad Assault</em>. En su interior encontramos unos exotrajes <strong style=\"color: var(--secondary)\">IKI</strong> que terminarían convirtiéndose en una herramienta fundamental para nuestra incursión. Con ellos pudimos avanzar con mayor facilidad y desatar una fuerza de combate mucho mayor contra nuestros adversarios."
+      },
+      {
+        "type": "p",
+        "text": "Durante aquella incursión, cada uno tenía sus propios intereses y una manera particular de afrontar el combate.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "El hermano <strong style=\"color: var(--primary)\">Afol86</strong> tenía una costumbre que no abandonaba ni en medio del caos: después de cada enfrentamiento, examinaba minuciosamente los cuerpos y las posiciones enemigas, buscando armas, accesorios y piezas de armadura que pudieran resultarle útiles. Y si entre sus hallazgos aparecía alguna pieza de color rojo, su interés se multiplicaba considerablemente. Ningún botín prometedor debía quedar atrás."
+      },
+      {
+        "type": "p",
+        "text": "Por su parte, los profetas <strong style=\"color: var(--secondary)\">Ancalagon</strong> y <strong style=\"color: var(--secondary)\">Enanimus</strong> demostraron una gran eficacia durante el asedio. Ambos nos guiaron a través de las zonas de combate, coordinando nuestro avance y eliminando con determinación a los enemigos que amenazaban con detenernos. Sus experiencias y capacidades de combate fueron fundamentales para que nuestra pequeña fuerza de vanguardia pudiera abrirse paso entre las fuerzas de los Nueve Colas."
+      },
+      {
+        "type": "p",
+        "text": "A medida que progresábamos, el profeta <strong style=\"color: var(--secondary)\">Ancalagon</strong> me iba bendiciendo con cada nueva pieza de armadura que conseguíamos."
+      },
+      {
+        "type": "header",
+        "icon": "⚔️",
+        "title": "III. El juramento de la nueva vestidura"
+      },
+      {
+        "type": "p",
+        "text": "Mientras avanzábamos entre las plataformas destruidas, los puentes aéreos y los restos de aquella ciudad, no podía dejar de observar lo que había dejado el asedio. Sangre, heridos, inocentes atrapados entre los escombros y una destrucción que parecía no tener propósito alguno.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "Recordé entonces las palabras de mis hermanos de guerra: para ser digno de portar aquella nueva vestidura, debía dejar atrás mi antiguo equipo y demostrar que era merecedor de ella."
+      },
+      {
+        "type": "p",
+        "text": "Pero mientras recogía cada pieza, algo más comenzó a tomar forma en mi pensamiento. Aquella armadura no sería simplemente una protección ni un trofeo obtenido durante una incursión. Su significado debía ser mucho mayor."
+      },
+      {
+        "type": "p",
+        "text": "Derramar sangre inocente sin la orden del <strong style=\"color: var(--secondary)\">Heraldo</strong> es un crimen. Y aquellos que se interpongan en nuestro camino, amenazando nuestra Hermandad y sus propósitos, deberán afrontar las consecuencias."
+      },
+      {
+        "type": "p",
+        "text": "Cada pieza que recibía representaba una bendición, pero también una responsabilidad. No estaba reuniendo simples componentes; estaba forjando una nueva vestidura bajo la bendición del profeta <strong style=\"color: var(--secondary)\">Ancalagon</strong>."
+      },
+      {
+        "type": "p",
+        "text": "Y comprendí que aquella armadura sería ambas cosas: mi bendición y el juicio para quienes se atrevieran a cruzarse en nuestro camino."
+      },
+      {
+        "type": "p",
+        "text": "Ya no se trataba únicamente de ser digno de portarla. Debía demostrar lo que significaba llevarla.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "Cada pieza representaba un paso más hacia mi nueva vestidura. Cada enfrentamiento, una prueba. Cada bendición, una señal de que el propósito estaba cerca de cumplirse."
+      },
+      {
+        "type": "header",
+        "icon": "🌑",
+        "title": "IV. El vacío vuelve a manifestarse"
+      },
+      {
+        "type": "p",
+        "text": "Pero, como ya se nos había advertido, <strong style=\"color: var(--primary)\">el Vacío</strong> no tardó en aparecer."
+      },
+      {
+        "type": "p",
+        "text": "La primera víctima fue el hermano <strong style=\"color: var(--secondary)\">Enanimus</strong>. Mientras ascendía por unas escaleras, el suelo pareció abrirse bajo sus pies y, sin previo aviso, fue absorbido por aquella fuerza inexplicable."
+      },
+      {
+        "type": "p",
+        "text": "Intenté auxiliarlo, pero terminé corriendo la misma suerte. Ambos quedamos atrapados, no por una trampa convencional ni por algún mecanismo de seguridad, sino por algo que escapaba a toda lógica."
+      },
+      {
+        "type": "p",
+        "text": "Incluso <strong style=\"color: var(--secondary)\">Ancalagon</strong>, pese a toda su experiencia y conocimiento sobre el Vacío, terminó atrapado por sus fauces."
+      },
+      {
+        "type": "p",
+        "text": "Sin embargo, el profeta consiguió liberarse. Gracias a sus conocimientos logró escapar de aquella anomalía y rescatarnos, enseñándonos cómo evitar que volviéramos a caer en ella."
+      },
+      {
+        "type": "p",
+        "text": "La advertencia ya no era una simple sospecha. El Vacío estaba allí. Nos acompañaba. Y aquella misión no iba a ser tan sencilla como habíamos imaginado.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "A pesar de lo ocurrido, continuamos avanzando. Finalmente conseguí las últimas piezas que necesitaba. La nueva armadura estaba completa. Mi antigua vestidura había quedado atrás."
+      },
+      {
+        "type": "p",
+        "text": "Ahora, con cada pieza reunida y bajo la bendición del profeta <strong style=\"color: var(--secondary)\">Ancalagon</strong>, mi nueva armadura quedó terminada y consagrada. La vestidura estaba lista. Pero nuestra misión todavía no había concluido."
+      },
+      {
+        "type": "header",
+        "icon": "🛡️",
+        "title": "V. El Juggernaut de los Nueve Colas"
+      },
+      {
+        "type": "p",
+        "text": "Después de abrirnos paso por las posiciones enemigas, finalmente encontramos al responsable de aquel asedio: el líder del escuadrón de los Nueve Colas."
+      },
+      {
+        "type": "p",
+        "text": "Aquella figura portaba una armadura gigantesca, extremadamente pesada, que lo hacía parecer un auténtico titán. Los disparos que dirigíamos contra él parecían no producir ningún efecto significativo. Su protección era tal que enfrentarlo era como intentar derribar una fortaleza con nuestras propias manos."
+      },
+      {
+        "type": "p",
+        "text": "Nos encontrábamos en una recámara donde, de manera intermitente, la radiación se disparaba, añadiendo todavía más peligro al enfrentamiento. Aquel enemigo era prácticamente un <em>Juggernaut</em>.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "Pero después de insistir y combatir durante un buen tiempo, conseguimos derribarlo. Habíamos alcanzado nuestro objetivo."
+      },
+      {
+        "type": "p",
+        "text": "De su cuerpo necesitábamos obtener una tarjeta que nos permitiría acceder a los sistemas responsables del ataque y detener la ofensiva. Además, debíamos recuperar el artefacto que llevaba consigo."
+      },
+      {
+        "type": "p",
+        "text": "Sin embargo, el Vacío tenía otros planes.",
+        "muted": true
+      },
+      {
+        "type": "header",
+        "icon": "🌀",
+        "title": "VI. La última jugada del vacío"
+      },
+      {
+        "type": "p",
+        "text": "Mientras nos disponíamos a recuperar lo que habíamos venido a buscar, ocurrió algo perturbador. El cuerpo del líder enemigo comenzó a retorcerse de formas imposibles."
+      },
+      {
+        "type": "p",
+        "text": "Sus extremidades y su armadura parecían comprimirse, deformándose cada vez más hasta convertirse en una pequeña masa. El Vacío estaba tomando lo suyo, consumiendo el cuerpo del enemigo como si quisiera borrar cualquier rastro de su existencia."
+      },
+      {
+        "type": "p",
+        "text": "Intentamos recuperar el artefacto, pero, por alguna extraña razón, no se dejaba manipular. La situación se complicó todavía más cuando intentamos desactivar la señal del ataque."
+      },
+      {
+        "type": "p",
+        "text": "No teníamos la tarjeta."
+      },
+      {
+        "type": "p",
+        "text": "Aquella que debía encontrarse en posesión del líder enemigo había desaparecido. Creíamos haberla adquirido durante el enfrentamiento, pero, al revisar nuestro equipo, descubrimos que no estaba allí. La habíamos perdido. O quizás nunca habíamos llegado a obtenerla.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "Sin la tarjeta y con el Vacío interfiriendo en nuestras operaciones, no tuvimos más remedio que suspender el ataque y retirarnos."
+      },
+      {
+        "type": "p",
+        "text": "Habíamos sobrevivido al enfrentamiento. Mi nueva armadura estaba completa y consagrada, pero el objetivo principal de la organización seguía sin cumplirse. Una vez más, el Vacío había intervenido."
+      },
+      {
+        "type": "header",
+        "icon": "🕯️",
+        "title": "VII. El regalo que apareció de la nada"
+      },
+      {
+        "type": "p",
+        "text": "Creímos que aquella sería la última sorpresa de la expedición. Pero un día después, cuando ya habíamos dejado atrás los acontecimientos de Orison, el profeta <strong style=\"color: var(--secondary)\">Ancalagon</strong> nos comunicó algo inexplicable."
+      },
+      {
+        "type": "p",
+        "text": "La tarjeta había aparecido. De la nada."
+      },
+      {
+        "type": "p",
+        "text": "Estaba nuevamente en su posesión, a pesar de que todos la habíamos buscado minuciosamente antes de abandonar el lugar. No había explicación. No había una razón lógica para que apareciera allí después de haberla dado por perdida."
+      },
+      {
+        "type": "p",
+        "text": "La habíamos buscado. Habíamos revisado nuestros equipos. Habíamos suspendido la operación precisamente porque no la teníamos. Y ahora estaba allí. Como si alguien hubiera decidido devolvérnosla. Como si el Vacío hubiera estado jugando con nosotros desde el principio.",
+        "muted": true
+      },
+      {
+        "type": "p",
+        "text": "Quizás nunca quiso impedir que consiguiéramos nuestro objetivo. Quizás simplemente quería demostrar que podía arrebatarnos algo y devolverlo cuando le viniera en gana. O quizás aquello era otra advertencia."
+      },
+      {
+        "type": "p",
+        "text": "Porque, aunque conseguimos mi armadura, sobrevivimos al asedio y finalmente recuperamos la tarjeta, quedó una inquietud que ninguno pudo resolver:"
+      },
+      {
+        "type": "quote",
+        "text": "<em>¿Realmente habíamos conseguido vencer al Vacío, o simplemente nos había permitido marcharnos?</em><br /><br /><span style=\"color: var(--text-main); font-size: 0.9rem;\">La vestidura había sido consagrada. La reliquia seguía siendo un misterio. Y el Vacío, una vez más, había demostrado que siempre está presente.<br /><br /><em>Narrado y documentado por el Profeta <strong style=\"color: var(--secondary)\">Longhinus</strong></em><br />☩ IN NOMINI OBLIVIONIS 🐉 ☩</span>"
+      }
+    ],
+    "actors": [
+      {
+        "name": "Longhinus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/longhinus.png"
+      },
+      {
+        "name": "Quaker (Ancalagon)",
+        "role": "Heraldo de Ancalagon",
+        "avatar": "/characters/ancalagon.png"
+      },
+      {
+        "name": "Enanimus",
+        "role": "Profeta de la Ruina",
+        "avatar": "/characters/enanimus.png"
+      },
+      {
+        "name": "Afol86 (Teddy)",
+        "role": "Voz del Abismo",
+        "avatar": "/characters/teddy.png"
       }
     ]
   }

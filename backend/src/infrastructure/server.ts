@@ -26,6 +26,7 @@ import { objectiveRouter } from './routes/objectiveRoutes.js';
 import { crusadeRouter } from './routes/crusadeRoutes.js';
 import { conclaveRouter } from './routes/conclaveRoutes.js';
 import { verifySyncToken } from './auth/syncToken.js';
+import { resolveChronicleActors } from './auth/characterAvatars.js';
 
 // Initialize SQLite database
 initDatabase();
@@ -84,7 +85,11 @@ app.get('/api/resources', async (req, res) => {
 
 app.get('/api/chronicles', async (req, res) => {
   const chronicles = await repository.getAllChronicles();
-  res.json(chronicles);
+  const enriched = (Array.isArray(chronicles) ? chronicles : []).map((c: any) => ({
+    ...c,
+    actors: resolveChronicleActors(c),
+  }));
+  res.json(enriched);
 });
 
 const handleAgentCreateChronicle = async (req: express.Request, res: express.Response) => {
@@ -144,6 +149,13 @@ const handleAgentCreateChronicle = async (req: express.Request, res: express.Res
   const sanitizedDate = String(date).replace(/\b(202\d)\b/g, (_, y) => String(Number(y) + 930));
 
   try {
+    const actors = resolveChronicleActors({
+      title,
+      subtitle,
+      blocks: resolvedBlocks,
+      actors: req.body?.actors,
+    });
+
     const saved = await repository.saveChronicle({
       ...(id ? { id: Number(id) } : {}),
       title,
@@ -153,6 +165,7 @@ const handleAgentCreateChronicle = async (req: express.Request, res: express.Res
       classification,
       icon,
       color,
+      actors,
       blocks: resolvedBlocks,
     });
 

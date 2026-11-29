@@ -153,6 +153,10 @@ Usa siempre los nombres canónicos del **Roster Oficial (Ciclo 2956)**:
     "classification": "Crónica de Guerra",
     "icon": "dragon",
     "color": "var(--secondary)",
+    "actors": [
+      { "name": "Enanimus", "role": "Profeta de la Ruina", "avatar": "/characters/enanimus.png" },
+      { "name": "Afol86 (Teddy)", "role": "Voz del Abismo", "avatar": "/characters/teddy.png" }
+    ],
     "blocks": [
       {
         "type": "p",
@@ -196,6 +200,7 @@ Usa siempre los nombres canónicos del **Roster Oficial (Ciclo 2956)**:
   3. `{"type": "quote", "text": "Cita solemne..."}` — Bloque de cita litúrgica centrada con borde dorado.
   4. `{"type": "grid", "items": [{"icon": "🌑", "title": "...", "text": "..."}]}` — Cuadrícula de conceptos o hitos de la crónica.
 - **Atajo rápido (`paragraphs`):** Si envías `"paragraphs": ["Párrafo 1...", "Párrafo 2..."]` en lugar de `blocks`, el endpoint los convierte automáticamente en bloques `p` y añade al final el bloque `quote` con `☩ IN NOMINI OBLIVIONIS 🐉 ☩`.
+- **Registro obligatorio de Actores (`actors`):** Siempre que publiques una nueva Crónica, debes analizar el relato, identificar a sus protagonistas y enviar el arreglo `actors` (`[{ name, role, avatar }]`) utilizando los retratos oficiales en `/characters/` (`ancalagon.png`, `denoxx.png`, `enanimus.png`, `longhinus.png`, `teddy.png`, `phillip.png`, `ryu.png`, y `sectario.png` como retrato por defecto para miembros nuevos o sin imagen propia). Si se omite `actors`, el backend los detecta automáticamente a partir del texto.
 - **Valores recomendados para `icon` y `color`:**
   - `icon`: `"dragon"` (renderiza el `DragonIcon` oficial), `"☩"`, `"🐉"`, `"⚔"`, `"🌑"`, `"🔥"`.
   - `color`: `"var(--secondary)"` (oro imperial) o `"var(--primary)"` (carmesí sangre).

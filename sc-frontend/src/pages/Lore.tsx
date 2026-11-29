@@ -33,6 +33,7 @@ import {
 import html2pdf from 'html2pdf.js';
 import DragonIcon from '../components/DragonIcon';
 import DualLabel from '../components/DualLabel';
+import CharacterPortrait from '../components/CharacterPortrait';
 import { getChronicles } from '../api/client';
 import { TERMINOLOGY } from '../constants/terminology';
 import type { Chronicle, ChronicleBlock } from '../types';
@@ -586,11 +587,33 @@ const ChronicleCard: React.FC<{ chronicle: Chronicle; index: number }> = ({ chro
           >
             {sanitizeAbyssalText(chronicle.subtitle)}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
-            <Calendar size={12} aria-hidden="true" />
-            <span className="tabular-nums" style={{ fontFamily: 'var(--cinzel-font)', letterSpacing: '1px' }}>
-              {displayDate}
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Calendar size={12} aria-hidden="true" />
+              <span className="tabular-nums" style={{ fontFamily: 'var(--cinzel-font)', letterSpacing: '1px' }}>
+                {displayDate}
+              </span>
+            </div>
+            {Array.isArray(chronicle.actors) && chronicle.actors.length > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  {chronicle.actors.slice(0, 5).map((actor, idx) => (
+                    <CharacterPortrait
+                      key={`${actor.name}-${idx}`}
+                      src={actor.avatar}
+                      alt={actor.name}
+                      size={24}
+                      borderColor="rgba(212, 175, 55, 0.55)"
+                      borderWidth={1}
+                      style={{ marginLeft: idx === 0 ? 0 : '-6px' }}
+                    />
+                  ))}
+                </div>
+                <span style={{ fontSize: '0.7rem', color: 'var(--accent-silver)' }}>
+                  {chronicle.actors.map((a) => a.name).join(', ')}
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -674,6 +697,81 @@ const ChronicleCard: React.FC<{ chronicle: Chronicle; index: number }> = ({ chro
                     {displayDate} | RESTRICCIÓN: NULA
                   </span>
                 </div>
+
+                {Array.isArray(chronicle.actors) && chronicle.actors.length > 0 && (
+                  <div
+                    style={{
+                      marginTop: '1.5rem',
+                      paddingTop: '1.1rem',
+                      borderTop: '1px solid rgba(212,175,55,0.12)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: '0.75rem',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: 'var(--cinzel-font)',
+                        fontSize: '0.68rem',
+                        letterSpacing: '2.5px',
+                        color: 'var(--secondary)',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      ☩ Protagonistas del Testimonio ☩
+                    </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        flexWrap: 'wrap',
+                        gap: '0.85rem',
+                      }}
+                    >
+                      {chronicle.actors.map((actor, aIdx) => (
+                        <div
+                          key={`${actor.name}-${aIdx}`}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.6rem',
+                            padding: '0.4rem 0.8rem 0.4rem 0.45rem',
+                            background: 'rgba(255,255,255,0.03)',
+                            border: '1px solid rgba(212,175,55,0.22)',
+                            borderRadius: '6px',
+                          }}
+                        >
+                          <CharacterPortrait
+                            src={actor.avatar}
+                            alt={actor.name}
+                            size={40}
+                            shape="rounded"
+                            borderColor="var(--secondary)"
+                            borderWidth={1}
+                          />
+                          <div style={{ textAlign: 'left' }}>
+                            <div
+                              style={{
+                                fontFamily: 'var(--cinzel-font)',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
+                                color: 'var(--text-main)',
+                              }}
+                            >
+                              {actor.name}
+                            </div>
+                            {actor.role && (
+                              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                                {actor.role}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div style={{ padding: '0 0.5rem' }}>

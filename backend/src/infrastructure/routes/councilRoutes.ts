@@ -16,6 +16,12 @@ import {
   unlinkDiscordFromUser,
   logCouncilAction,
 } from '../auth/authService.js';
+import {
+  resolveCharacterAvatar,
+  resolveChronicleActors,
+  isValidCharacterAvatarPath,
+  DEFAULT_CHARACTER_AVATAR,
+} from '../auth/characterAvatars.js';
 import { db } from '../database/sqlite.js';
 import { IGameDataRepository } from '../../domain/ports/IGameDataRepository.js';
 
@@ -48,8 +54,11 @@ function enrichCouncilUser(u: any) {
     )
     .all(u.id);
 
+  const resolvedAvatar = resolveCharacterAvatar(u);
   return {
     ...u,
+    avatar_url: resolvedAvatar,
+    discord_avatar: resolvedAvatar,
     is_discord_linked: Boolean(u.is_discord_linked),
     rank: resolveUserRank(u.rank_id, u.status),
     specialties: parseSpecialtiesSafe(u.specialties),
@@ -596,6 +605,7 @@ export function createCouncilRouter(repository: IGameDataRepository): Router {
       combat_role,
       bio,
       specialties,
+      avatar_url,
     } = req.body;
 
     if (status !== undefined && !VALID_STATUSES.includes(status)) {
@@ -765,6 +775,13 @@ export function createCouncilRouter(repository: IGameDataRepository): Router {
     if (home_system !== undefined) {
       updates.push('home_system = ?');
       params.push(String(home_system).trim() || 'Pyro');
+    }
+    if (avatar_url !== undefined) {
+      const nextAvatar = isValidCharacterAvatarPath(avatar_url)
+        ? String(avatar_url)
+        : DEFAULT_CHARACTER_AVATAR;
+      updates.push('avatar_url = ?');
+      params.push(nextAvatar);
     }
     if (combat_role !== undefined) {
       updates.push('combat_role = ?');
@@ -1043,6 +1060,13 @@ export function createCouncilRouter(repository: IGameDataRepository): Router {
       color = 'var(--secondary)',
     } = req.body;
 
+    const actors = resolveChronicleActors({
+      title: String(title).trim(),
+      subtitle: String(subtitle),
+      blocks: check.blocks,
+      actors: req.body?.actors,
+    });
+
     const saved = await repository.saveChronicle({
       title: String(title).trim(),
       subtitle: String(subtitle),
@@ -1051,6 +1075,7 @@ export function createCouncilRouter(repository: IGameDataRepository): Router {
       classification: String(classification),
       icon: String(icon),
       color: String(color),
+      actors,
       blocks: check.blocks,
     });
 
@@ -1100,6 +1125,13 @@ export function createCouncilRouter(repository: IGameDataRepository): Router {
       color = existing.color,
     } = mergedPayload;
 
+    const actors = resolveChronicleActors({
+      title: String(title).trim(),
+      subtitle: String(subtitle),
+      blocks: check.blocks,
+      actors: body.actors !== undefined ? body.actors : existing.actors,
+    });
+
     const saved = await repository.saveChronicle({
       id,
       title: String(title).trim(),
@@ -1109,6 +1141,7 @@ export function createCouncilRouter(repository: IGameDataRepository): Router {
       classification: String(classification),
       icon: String(icon),
       color: String(color),
+      actors,
       blocks: check.blocks,
     });
 

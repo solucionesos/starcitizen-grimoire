@@ -193,6 +193,7 @@ export interface BrotherProfile {
   id: string;
   discord_id: string;
   discord_username?: string | null;
+  avatar_url?: string | null;
   discord_avatar?: string | null;
   display_name: string;
   rsi_handle?: string | null;
@@ -240,6 +241,7 @@ export interface PublicBrother {
   id: string;
   display_name: string;
   rsi_handle: string | null;
+  avatar_url?: string | null;
   discord_avatar?: string | null;
   discord_username?: string | null;
   status: UserStatus;
@@ -418,6 +420,12 @@ export interface ChronicleBlock {
   items?: ChronicleGridItem[];
 }
 
+export interface ChronicleActor {
+  name: string;
+  role?: string;
+  avatar: string;
+}
+
 export interface Chronicle {
   id: number;
   title: string;
@@ -427,6 +435,7 @@ export interface Chronicle {
   classification: string;
   icon: string;
   color: string;
+  actors?: ChronicleActor[];
   blocks: ChronicleBlock[];
 }
 
@@ -494,6 +503,7 @@ export interface UpdateCouncilUserPayload {
   combat_role?: string;
   bio?: string | null;
   specialties?: string[];
+  avatar_url?: string;
 }
 
 export interface GrantAbyssalMarkPayload {
@@ -516,6 +526,7 @@ export interface SaveChroniclePayload {
   classification?: string;
   icon?: string;
   color?: string;
+  actors?: ChronicleActor[];
   blocks: ChronicleBlock[];
 }
 

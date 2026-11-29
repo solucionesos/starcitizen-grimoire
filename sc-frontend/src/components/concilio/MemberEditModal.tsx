@@ -73,6 +73,9 @@ const MemberEditModal: React.FC<MemberEditModalProps> = ({
   const [specialtiesText, setSpecialtiesText] = useState<string>(
     (member?.specialties ?? []).join(', '),
   );
+  const [avatarUrl, setAvatarUrl] = useState<string>(
+    member?.avatar_url || member?.discord_avatar || '/characters/sectario.png',
+  );
 
   const [markTitle, setMarkTitle] = useState<string>('');
   const [markReason, setMarkReason] = useState<string>('');
@@ -228,6 +231,7 @@ const MemberEditModal: React.FC<MemberEditModalProps> = ({
         combat_role: combatRole.trim() || 'Vanguardia',
         bio: bio.trim() || null,
         specialties: parsedSpecialties,
+        avatar_url: avatarUrl,
       });
       showToast(
         res.message ?? `Expediente de ${cleanDisplay} actualizado.`,
@@ -431,6 +435,31 @@ const MemberEditModal: React.FC<MemberEditModalProps> = ({
                 spellCheck={false}
                 autoComplete="off"
               />
+            </div>
+
+            <div>
+              <label
+                htmlFor={`${formPrefix}-avatar-url`}
+                style={{ display: 'block', fontSize: '0.82rem', color: 'var(--secondary)', marginBottom: '0.3rem' }}
+              >
+                Retrato de Personaje (Flota)
+              </label>
+              <select
+                id={`${formPrefix}-avatar-url`}
+                className="select-filter"
+                value={avatarUrl}
+                onChange={(e) => setAvatarUrl(e.target.value)}
+                disabled={!canManage}
+              >
+                <option value="/characters/sectario.png">Sectario (Estándar / Nuevo)</option>
+                <option value="/characters/ancalagon.png">Ancalagon (Quaker / Heraldo)</option>
+                <option value="/characters/enanimus.png">Enanimus (Profeta)</option>
+                <option value="/characters/denoxx.png">Denoxx (Profeta)</option>
+                <option value="/characters/longhinus.png">Longhinus (Profeta)</option>
+                <option value="/characters/teddy.png">Teddy / Afol86</option>
+                <option value="/characters/phillip.png">Phillip / Unknown-t20</option>
+                <option value="/characters/ryu.png">Ryu</option>
+              </select>
             </div>
 
             <div>
