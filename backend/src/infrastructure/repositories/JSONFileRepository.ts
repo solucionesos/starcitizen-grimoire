@@ -44,26 +44,25 @@ export class JSONFileRepository implements IGameDataRepository {
           fs.copyFileSync(bundledDbPath, this.filePath);
           this.cachedData = null;
         } else if (fs.pathExistsSync(this.filePath)) {
-          // Reparar automáticamente si el volumen persistente perdió ships o vehicleComponents tras un sync parcial
+          // Reparar o ampliar automáticamente si el volumen persistente perdió ships/vehicleComponents o tiene menos naves que el bundle
           const currentDb = fs.readJSONSync(this.filePath);
-          const curHasShips = Array.isArray(currentDb?.ships) && currentDb.ships.length > 0;
+          const curShipsCount = Array.isArray(currentDb?.ships) ? currentDb.ships.length : 0;
           const curHasComps = Array.isArray(currentDb?.vehicleComponents) && currentDb.vehicleComponents.length > 0;
-          if (!curHasShips || !curHasComps) {
-            const bundledDb = fs.readJSONSync(bundledDbPath);
-            let repaired = false;
-            if (!curHasShips && Array.isArray(bundledDb?.ships) && bundledDb.ships.length > 0) {
-              currentDb.ships = bundledDb.ships;
-              repaired = true;
-            }
-            if (!curHasComps && Array.isArray(bundledDb?.vehicleComponents) && bundledDb.vehicleComponents.length > 0) {
-              currentDb.vehicleComponents = bundledDb.vehicleComponents;
-              repaired = true;
-            }
-            if (repaired) {
-              console.log('[JSONFileRepository] Reparando ships/vehicleComponents vacíos en db.json desde bundled_data');
-              fs.writeJSONSync(this.filePath, currentDb, { spaces: 2 });
-              this.cachedData = null;
-            }
+          const bundledDb = fs.readJSONSync(bundledDbPath);
+          const bundledShipsCount = Array.isArray(bundledDb?.ships) ? bundledDb.ships.length : 0;
+          let repaired = false;
+          if (bundledShipsCount > curShipsCount) {
+            currentDb.ships = bundledDb.ships;
+            repaired = true;
+          }
+          if (!curHasComps && Array.isArray(bundledDb?.vehicleComponents) && bundledDb.vehicleComponents.length > 0) {
+            currentDb.vehicleComponents = bundledDb.vehicleComponents;
+            repaired = true;
+          }
+          if (repaired) {
+            console.log(`[JSONFileRepository] Actualizando catálogo de naves/componentes desde bundled_data (${curShipsCount} -> ${bundledShipsCount} naves)`);
+            fs.writeJSONSync(this.filePath, currentDb, { spaces: 2 });
+            this.cachedData = null;
           }
         }
       }

@@ -88,6 +88,52 @@ export class SyncGameDataUseCase {
                     }
                 }
             }
+
+            // Añadir naves presentes en UEX (conceptos, nuevas IAE, variantes) que no vinieron de Wiki
+            const existingNames = new Set(
+              (gameData.ships || []).map((s: any) => String(s.name || '').toLowerCase().trim())
+            );
+            for (const uexV of uexVehicles) {
+              const shortName = String(uexV.name || '').trim();
+              const fullName = String(uexV.name_full || shortName).trim();
+              if (!shortName) continue;
+              if (/PYAM Exec|Best In Show|Showdown Edition|Wikelo/i.test(fullName)) continue;
+              if (existingNames.has(shortName.toLowerCase()) || existingNames.has(fullName.toLowerCase())) {
+                continue;
+              }
+              existingNames.add(shortName.toLowerCase());
+              const prices = vehiclePricesMap.get(uexV.id) || [];
+              let shipImage: string | undefined;
+              if (uexV.url_photos) {
+                try {
+                  const photos = JSON.parse(uexV.url_photos);
+                  if (Array.isArray(photos)) {
+                    shipImage = photos.find((u: string) => typeof u === 'string' && u.includes('robertsspaceindustries.com')) || photos[0];
+                  }
+                } catch {}
+              }
+              gameData.ships = gameData.ships || [];
+              gameData.ships.push({
+                id: `uex-vehicle-${uexV.id}`,
+                name: shortName,
+                className: fullName.replace(/\s+/g, '_'),
+                manufacturer: uexV.company_name || 'Desconocido',
+                description: `Vehículo registrado en UEX (${fullName}).`,
+                ...(shipImage ? { image: shipImage } : {}),
+                uex_prices: prices.map(p => ({
+                  price_buy: p.price_buy,
+                  terminal_name: p.terminal_name,
+                })) as any,
+                cargo_capacity: Number(uexV.scu) || 0,
+                speed: { scm: 0, max: 0 },
+                fuel: { quantum: 0, hydrogen: 0 },
+                dimensions: {
+                  length: Number(uexV.length) || 0,
+                  width: Number(uexV.width) || 0,
+                  height: Number(uexV.height) || 0,
+                },
+              });
+            }
             
             // Enrich weapons and components
             const uexItemPrices = await this.uexFetcher.fetchItemPurchasePrices();

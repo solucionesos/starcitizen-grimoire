@@ -211,6 +211,8 @@ export const BrotherProfile: React.FC = () => {
   const [loadingShips, setLoadingShips] = useState(false);
   const [catalogShips, setCatalogShips] = useState<Ship[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [catalogFilter, setCatalogFilter] = useState('');
+  const [hangarSearch, setHangarSearch] = useState('');
   const [selectedCatalogShipId, setSelectedCatalogShipId] = useState<string>('');
   const [shipCallsign, setShipCallsign] = useState('');
   const [shipStatus, setShipStatus] = useState<MemberShipStatus>('operativa');
@@ -244,7 +246,10 @@ export const BrotherProfile: React.FC = () => {
   const isFetchingShips = loadingShips || (isApproved && !hasSyncedApproved);
   const isFetchingObjectives = loadingObjectives || (isApproved && !hasSyncedApproved);
   const isCouncilOrAdmin = user?.role === 'consejo' || user?.role === 'admin';
-  const displayedShips = hasSyncedApproved ? myShips : [];
+  const displayedShips = useMemo(
+    () => (hasSyncedApproved ? myShips : []),
+    [hasSyncedApproved, myShips],
+  );
   const displayedObjectives = hasSyncedApproved ? myObjectives : [];
 
   useEffect(() => {
@@ -358,9 +363,19 @@ export const BrotherProfile: React.FC = () => {
   );
 
   const groupedCatalogShips = useMemo(() => {
+    const q = catalogFilter.trim().toLowerCase();
     const groups = new Map<string, Ship[]>();
     for (const ship of catalogShips) {
       const mfr = resolveCatalogManufacturer(ship);
+      const cls = resolveCatalogClass(ship);
+      if (
+        q &&
+        !ship.name.toLowerCase().includes(q) &&
+        !mfr.toLowerCase().includes(q) &&
+        !cls.toLowerCase().includes(q)
+      ) {
+        continue;
+      }
       const list = groups.get(mfr) ?? [];
       list.push(ship);
       groups.set(mfr, list);
@@ -371,7 +386,20 @@ export const BrotherProfile: React.FC = () => {
         manufacturer,
         ships: [...ships].sort((a, b) => a.name.localeCompare(b.name, 'es')),
       }));
-  }, [catalogShips]);
+  }, [catalogShips, catalogFilter]);
+
+  const filteredMyShips = useMemo(() => {
+    const q = hangarSearch.trim().toLowerCase();
+    if (!q) return displayedShips;
+    return displayedShips.filter(
+      (s) =>
+        s.ship_name.toLowerCase().includes(q) ||
+        (s.manufacturer || '').toLowerCase().includes(q) ||
+        (s.ship_class || '').toLowerCase().includes(q) ||
+        (s.callsign || '').toLowerCase().includes(q) ||
+        s.status.toLowerCase().includes(q),
+    );
+  }, [displayedShips, hangarSearch]);
 
   const openEditForm = () => {
     if (!user) return;
@@ -1567,6 +1595,16 @@ export const BrotherProfile: React.FC = () => {
                       >
                         Arca Estelar (Códice Star Citizen)
                       </label>
+                      <input
+                        id="hangar-catalog-filter"
+                        type="search"
+                        className="search-input"
+                        value={catalogFilter}
+                        onChange={(e) => setCatalogFilter(e.target.value)}
+                        placeholder="Filtrar catálogo por nombre o fabricante (ej. Liberator, Anvil)…"
+                        aria-label="Filtrar catálogo de Arcas Estelares"
+                        style={{ marginBottom: '0.45rem' }}
+                      />
                       <select
                         id="hangar-ship-select"
                         name="ship_id"
@@ -1577,7 +1615,7 @@ export const BrotherProfile: React.FC = () => {
                       >
                         <option value="">
                           {catalogLoaded
-                            ? `— Selecciona una nave del Códice (${catalogShips.length}) —`
+                            ? `— Selecciona una nave del Códice (${groupedCatalogShips.reduce((acc, g) => acc + g.ships.length, 0)}) —`
                             : 'Cargando catálogo de Arcas Estelares…'}
                         </option>
                         {groupedCatalogShips.map((group) => (
@@ -1678,14 +1716,26 @@ export const BrotherProfile: React.FC = () => {
                       size="md"
                     />
                   </h2>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => void fetchPersonalShips()}
-                    disabled={isFetchingShips}
-                  >
-                    {isFetchingShips ? 'Sincronizando…' : 'Refrescar Hangar'}
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', flex: '1 1 280px', justifyContent: 'flex-end' }}>
+                    <input
+                      id="hangar-my-ships-search"
+                      type="search"
+                      className="search-input"
+                      value={hangarSearch}
+                      onChange={(e) => setHangarSearch(e.target.value)}
+                      placeholder="Buscar en tu Hangar (nave, fabricante, apodo)…"
+                      aria-label="Buscar en tu Hangar Personal"
+                      style={{ maxWidth: '300px' }}
+                    />
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => void fetchPersonalShips()}
+                      disabled={isFetchingShips}
+                    >
+                      {isFetchingShips ? 'Sincronizando…' : 'Refrescar Hangar'}
+                    </button>
+                  </div>
                 </div>
 
                 {isFetchingShips && displayedShips.length === 0 ? (
@@ -1695,9 +1745,13 @@ export const BrotherProfile: React.FC = () => {
                     No tienes Arcas Estelares registradas todavía. Añade tus naves operativas o metas en forja para
                     desplegarlas en las Cruzadas.
                   </div>
+                ) : filteredMyShips.length === 0 ? (
+                  <div style={{ padding: '1.5rem', background: 'rgba(0, 0, 0, 0.25)', borderRadius: '4px', color: 'var(--text-muted)' }}>
+                    Ninguna nave en tu Hangar coincide con «{hangarSearch}».
+                  </div>
                 ) : (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
-                    {displayedShips.map((ship) => {
+                    {filteredMyShips.map((ship) => {
                       const statusMeta = SHIP_STATUS_META[ship.status] || SHIP_STATUS_META.operativa;
                       const isShipEditing = editingShipId === ship.id;
                       return (
