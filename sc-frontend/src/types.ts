@@ -189,6 +189,15 @@ export interface CouncilAuditLog {
   created_at: string;
 }
 
+export interface UserChronicleParticipation {
+  id: number;
+  title: string;
+  subtitle: string;
+  date: string;
+  classification: string;
+  role_in_chronicle: string;
+}
+
 export interface BrotherProfile {
   id: string;
   discord_id: string;
@@ -211,6 +220,7 @@ export interface BrotherProfile {
   combat_role?: string;
   abyssal_marks?: AbyssalMark[];
   ships?: MemberShip[];
+  chronicles?: UserChronicleParticipation[];
   created_at: string;
   updated_at?: string;
 }
@@ -257,6 +267,7 @@ export interface PublicBrother {
   combat_role?: string;
   abyssal_marks?: AbyssalMark[];
   ships?: MemberShip[];
+  chronicles?: UserChronicleParticipation[];
   created_at: string;
 }
 

@@ -1,8 +1,8 @@
 import { Router, Response } from 'express';
 import crypto from 'node:crypto';
-import { optionalAuth, requireApproved, AuthenticatedRequest } from '../auth/authMiddleware.js';
+import { optionalAuth, requireAuth, requireApproved, AuthenticatedRequest } from '../auth/authMiddleware.js';
 import { resolveUserRank } from '../auth/authService.js';
-import { resolveCharacterAvatar } from '../auth/characterAvatars.js';
+import { resolveCharacterAvatar, findChroniclesForUser } from '../auth/characterAvatars.js';
 import { db } from '../database/sqlite.js';
 import { IGameDataRepository } from '../../domain/ports/IGameDataRepository.js';
 
@@ -55,7 +55,7 @@ function buildPublicMember(
   return base;
 }
 
-export function createHermandadRouter(): Router {
+export function createHermandadRouter(repository: IGameDataRepository): Router {
   const router = Router();
 
   // Directorio público de La Hermandad con regla OPSEC estricta
@@ -159,7 +159,7 @@ export function createHermandadRouter(): Router {
   });
 
   // Ficha pública individual de un hermano por rsi_handle, display_name o id
-  router.get('/:handle', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
+  router.get('/:handle', optionalAuth, async (req: AuthenticatedRequest, res: Response) => {
     const isApproved = Boolean(req.user && req.user.status === 'approved');
     let rawHandle = String(req.params.handle || '').trim();
     try {
@@ -207,8 +207,14 @@ export function createHermandadRouter(): Router {
           .all(user.id) as any[])
       : [];
 
+    const allChronicles = await repository.getAllChronicles();
+    const chronicles = findChroniclesForUser(user, allChronicles);
+
     res.json({
-      member: buildPublicMember(user, marks, ships, isApproved),
+      member: {
+        ...buildPublicMember(user, marks, ships, isApproved),
+        chronicles,
+      },
       is_authenticated_brother: isApproved,
     });
   });
@@ -218,6 +224,15 @@ export function createHermandadRouter(): Router {
 
 export function createProfileRouter(repository: IGameDataRepository): Router {
   const router = Router();
+
+  // Listar Crónicas Sagradas en las que ha participado el hermano autenticado
+  router.get('/chronicles', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+    const user = req.user?.fullUser;
+    if (!user) return res.json({ chronicles: [] });
+    const allChronicles = await repository.getAllChronicles();
+    const chronicles = findChroniclesForUser(user, allChronicles);
+    res.json({ chronicles });
+  });
 
   // Listar naves del Hangar Personal ("Mis Arcas Estelares")
   router.get('/ships', requireApproved, (req: AuthenticatedRequest, res: Response) => {
@@ -416,7 +431,7 @@ export function createProfileRouter(repository: IGameDataRepository): Router {
 
 export function createProfileRouters(repository: IGameDataRepository) {
   return {
-    hermandadRouter: createHermandadRouter(),
+    hermandadRouter: createHermandadRouter(repository),
     profileRouter: createProfileRouter(repository),
   };
 }

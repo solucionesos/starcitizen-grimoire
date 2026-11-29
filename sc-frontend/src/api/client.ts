@@ -34,6 +34,7 @@ import type {
   UpdateObjectivePayload,
   UpdateProfilePayload,
   UpdateVerdictPayload,
+  UserChronicleParticipation,
   VehicleComponent,
   VehicleWeapon,
   Verdict,
@@ -287,7 +288,14 @@ export const getHermanoByHandle = (handle: string): Promise<HermandadMemberRespo
 
 export const getHermandadMember = getHermanoByHandle;
 
-// ── Personal Hangar (/api/profile/ships) ──
+// ── Personal Hangar (/api/profile/ships) & Chronicles (/api/profile/chronicles) ──
+
+export const getMyChronicles = (): Promise<UserChronicleParticipation[]> =>
+  api
+    .get<UserChronicleParticipation[] | { chronicles?: UserChronicleParticipation[] } | null>(
+      '/profile/chronicles',
+    )
+    .then((res) => unwrapArray<UserChronicleParticipation>(res.data, 'chronicles'));
 
 export const getMyShips = (): Promise<MemberShip[]> =>
   api

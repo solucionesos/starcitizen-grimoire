@@ -17,6 +17,7 @@ import {
   Plus,
   Rocket,
   Save,
+  ScrollText,
   Shield,
   Sparkles,
   Target,
@@ -30,6 +31,7 @@ import {
   api,
   createMyShip,
   deleteMyShip,
+  getMyChronicles,
   getMyShips,
   getObjectives,
   getShips,
@@ -51,7 +53,7 @@ import {
   type ShipStatusKey,
 } from '../constants/terminology';
 import { formatAbyssalDate } from '../utils/abyssalDate';
-import type { MemberShip, MemberShipStatus, Objective, Ship } from '../types';
+import type { MemberShip, MemberShipStatus, Objective, Ship, UserChronicleParticipation } from '../types';
 
 const VALID_TABS = ['expediente', 'arcas', 'designios', 'rito'] as const;
 type ProfileTab = (typeof VALID_TABS)[number];
@@ -224,8 +226,9 @@ export const BrotherProfile: React.FC = () => {
   const [shipToDelete, setShipToDelete] = useState<MemberShip | null>(null);
   const [deletingShip, setDeletingShip] = useState(false);
 
-  // Objectives state
+  // Objectives & Chronicles state
   const [myObjectives, setMyObjectives] = useState<Objective[]>([]);
+  const [myChronicles, setMyChronicles] = useState<UserChronicleParticipation[]>([]);
   const [loadingObjectives, setLoadingObjectives] = useState(false);
   const [updatingObjectiveId, setUpdatingObjectiveId] = useState<string | null>(null);
   const [loadedApprovedKey, setLoadedApprovedKey] = useState('');
@@ -287,11 +290,16 @@ export const BrotherProfile: React.FC = () => {
       setLoadingShips(true);
       setLoadingObjectives(true);
       try {
-        const [shipsResult, objectivesResult] = await Promise.allSettled([
+        const [shipsResult, objectivesResult, chroniclesResult] = await Promise.allSettled([
           getMyShips(),
           getObjectives({ assigned_to: userId }),
+          getMyChronicles(),
         ]);
         if (cancelled) return;
+
+        if (chroniclesResult.status === 'fulfilled') {
+          setMyChronicles(chroniclesResult.value);
+        }
 
         if (shipsResult.status === 'fulfilled') {
           setMyShips(shipsResult.value);
@@ -1298,6 +1306,65 @@ export const BrotherProfile: React.FC = () => {
               </div>
             </section>
           </div>
+
+          {/* Crónicas Sagradas en las que Participaste */}
+          <section className="surface-monolith" style={{ padding: '1.75rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <ScrollText size={20} aria-hidden="true" style={{ color: 'var(--secondary)' }} />
+                <DualLabel
+                  sacred="Crónicas del Lectitio"
+                  tactical={`Crónicas donde participaste (${myChronicles.length})`}
+                  size="md"
+                />
+              </div>
+              <Link to="/divinitatus?tab=cronicas" className="btn-secondary" style={{ fontSize: '0.78rem' }}>
+                Abrir Lectitio Divinitatus
+              </Link>
+            </div>
+
+            {myChronicles.length === 0 ? (
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', margin: 0 }}>
+                Aún no registras participaciones nominales en las Crónicas del Lectitio Divinitatus.
+              </p>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.9rem' }}>
+                {myChronicles.map((cron) => (
+                  <Link
+                    key={cron.id}
+                    to={`/divinitatus?tab=cronicas&chronicle=${cron.id}`}
+                    className="surface-interactive"
+                    style={{
+                      padding: '1rem 1.1rem',
+                      textDecoration: 'none',
+                      color: 'inherit',
+                      borderLeft: '3px solid var(--secondary)',
+                      background: 'rgba(0, 0, 0, 0.34)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.35rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ fontFamily: 'var(--cinzel-font)', fontSize: '0.72rem', letterSpacing: '1.5px', color: 'var(--secondary)', fontWeight: 700 }}>
+                        {cron.title}
+                      </span>
+                      <span className="tabular-nums" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                        {cron.date}
+                      </span>
+                    </div>
+                    <div style={{ fontFamily: 'var(--cinzel-font)', fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                      {cron.subtitle}
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.25rem', fontSize: '0.76rem' }}>
+                      <span style={{ color: 'var(--accent-silver)' }}>{cron.role_in_chronicle}</span>
+                      <span style={{ color: 'var(--primary)', fontWeight: 600 }}>Leer crónica →</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
 
           {/* Marcas del Abismo */}
           <section className="surface-monolith" style={{ padding: '1.75rem' }}>

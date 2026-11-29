@@ -12,7 +12,7 @@ export const CHARACTER_AVATAR_OPTIONS: readonly CharacterAvatarOption[] = [
   { url: '/characters/longhinus.png', label: 'Longhinus (Profeta)' },
   { url: '/characters/teddy.png', label: 'Teddy / Afol86 (Voz del Abismo)' },
   { url: '/characters/phillip.png', label: 'Phillip / Unknown-t20 (Portador de Ceniza)' },
-  { url: '/characters/ryu.png', label: 'Ryu (Guerrero del Vacío)' },
+  { url: '/characters/ryu.png', label: 'Ryuu (Guerrero del Vacío)' },
   { url: '/characters/sectario.png', label: 'Sectario (Estándar / Iniciado)' },
 ];
 
@@ -23,7 +23,7 @@ const HANDLE_TO_AVATAR: Array<{ keys: string[]; url: string }> = [
   { keys: ['usr-longhinus-profeta', 'longhinus'], url: '/characters/longhinus.png' },
   { keys: ['usr-afol86-voz', 'afol86', 'afol', 'teddy'], url: '/characters/teddy.png' },
   { keys: ['usr-unknown-portador', 'unknown-t20', 'unknown', 'phillip', 'philippe'], url: '/characters/phillip.png' },
-  { keys: ['ryu'], url: '/characters/ryu.png' },
+  { keys: ['ryuu', 'ryu'], url: '/characters/ryu.png' },
 ];
 
 export function isValidCharacterAvatarPath(value?: string | null): boolean {
@@ -125,8 +125,8 @@ const CHRONICLE_ACTOR_RULES: ActorRule[] = [
     avatar: '/characters/phillip.png',
   },
   {
-    pattern: /\bryu\b/i,
-    name: 'Ryu',
+    pattern: /\bryuu?\b/i,
+    name: 'Ryuu',
     role: 'Hermano del Vacío',
     avatar: '/characters/ryu.png',
   },
@@ -235,4 +235,95 @@ export function resolveChronicleActors(chronicle: {
   }
 
   return detected;
+}
+
+export interface UserChronicleParticipation {
+  id: number;
+  title: string;
+  subtitle: string;
+  date: string;
+  classification: string;
+  role_in_chronicle: string;
+}
+
+const IDENTITY_ALIAS_GROUPS: readonly string[][] = [
+  ['usr-quaker-heraldo', 'quaker', 'ancalagon'],
+  ['usr-enanimus-profeta', 'enanimus'],
+  ['usr-denoxx-profeta', 'denoxx', 'denox'],
+  ['usr-longhinus-profeta', 'longhinus'],
+  ['usr-afol86-voz', 'afol86', 'afol', 'teddy'],
+  ['usr-unknown-portador', 'unknown-t20', 'unknown', 'phillip', 'philippe'],
+  ['usr-kannabistian-iniciado', 'kannabistian420', 'kannabistian'],
+  ['ryuu', 'ryu'],
+];
+
+function collectIdentityTokens(user: {
+  id?: string | null;
+  display_name?: string | null;
+  rsi_handle?: string | null;
+  discord_username?: string | null;
+}): Set<string> {
+  const tokens = new Set<string>();
+  const raw = [user.id, user.display_name, user.rsi_handle, user.discord_username]
+    .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+    .map((v) => v.trim().toLowerCase());
+
+  for (const val of raw) {
+    tokens.add(val);
+    for (const group of IDENTITY_ALIAS_GROUPS) {
+      if (group.includes(val)) {
+        for (const alias of group) tokens.add(alias);
+      }
+    }
+  }
+  return tokens;
+}
+
+function actorMatchesUser(actorName: string, userTokens: Set<string>): boolean {
+  const clean = actorName.trim().toLowerCase();
+  if (!clean) return false;
+  if (userTokens.has(clean)) return true;
+
+  // Extraer partes si viene como "Afol86 (Teddy)" o "Quaker (Ancalagon)"
+  const parts = clean
+    .split(/[\s(),/]+/)
+    .map((p) => p.trim())
+    .filter((p) => p.length >= 3);
+
+  for (const p of parts) {
+    if (userTokens.has(p)) return true;
+  }
+  return false;
+}
+
+export function findChroniclesForUser(
+  user: {
+    id?: string | null;
+    display_name?: string | null;
+    rsi_handle?: string | null;
+    discord_username?: string | null;
+  },
+  chronicles: any[]
+): UserChronicleParticipation[] {
+  if (!Array.isArray(chronicles) || chronicles.length === 0) return [];
+  const userTokens = collectIdentityTokens(user);
+  const matched: UserChronicleParticipation[] = [];
+
+  for (const c of chronicles) {
+    if (!c || typeof c !== 'object') continue;
+    const actors = resolveChronicleActors(c);
+    const hit = actors.find((a) => actorMatchesUser(a.name, userTokens));
+    if (hit) {
+      matched.push({
+        id: Number(c.id),
+        title: String(c.title || ''),
+        subtitle: String(c.subtitle || ''),
+        date: String(c.date || 'Ciclo 2956'),
+        classification: String(c.classification || 'Crónica Sagrada'),
+        role_in_chronicle: hit.role || 'Hermano del Vacío',
+      });
+    }
+  }
+
+  return matched.sort((a, b) => b.id - a.id);
 }

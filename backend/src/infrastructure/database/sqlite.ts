@@ -216,6 +216,7 @@ export function initDatabase() {
     UPDATE users SET avatar_url = '/characters/longhinus.png' WHERE id = 'usr-longhinus-profeta' AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
     UPDATE users SET avatar_url = '/characters/teddy.png' WHERE id = 'usr-afol86-voz' AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
     UPDATE users SET avatar_url = '/characters/phillip.png' WHERE id = 'usr-unknown-portador' AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
+    UPDATE users SET avatar_url = '/characters/ryu.png' WHERE (LOWER(TRIM(display_name)) IN ('ryu', 'ryuu') OR LOWER(TRIM(COALESCE(rsi_handle, ''))) IN ('ryu', 'ryuu')) AND (avatar_url IS NULL OR avatar_url = '' OR avatar_url = '/characters/sectario.png');
     UPDATE users SET avatar_url = '/characters/sectario.png' WHERE avatar_url IS NULL OR avatar_url = '';
   `);
 

@@ -10,6 +10,7 @@ import {
   Link2,
   Lock,
   Rocket,
+  ScrollText,
   Search,
   Shield,
   Sparkles,
@@ -482,6 +483,60 @@ export const Hermandad: React.FC = () => {
             )}
           </section>
         </div>
+
+        {/* Crónicas Sagradas en las que Participó */}
+        <section className="surface-monolith" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
+            <ScrollText size={19} aria-hidden="true" style={{ color: 'var(--secondary)' }} />
+            <DualLabel
+              sacred="Crónicas del Lectitio"
+              tactical={`Crónicas donde participó (${(member.chronicles ?? []).length})`}
+              size="md"
+            />
+          </div>
+
+          {!member.chronicles || member.chronicles.length === 0 ? (
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
+              Aún no registra participaciones nominales en las Crónicas del Lectitio Divinitatus.
+            </p>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.9rem' }}>
+              {member.chronicles.map((cron) => (
+                <Link
+                  key={cron.id}
+                  to={`/divinitatus?tab=cronicas&chronicle=${cron.id}`}
+                  className="surface-interactive"
+                  style={{
+                    padding: '1rem 1.1rem',
+                    textDecoration: 'none',
+                    color: 'inherit',
+                    borderLeft: '3px solid var(--secondary)',
+                    background: 'rgba(0, 0, 0, 0.34)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.35rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontFamily: 'var(--cinzel-font)', fontSize: '0.72rem', letterSpacing: '1.5px', color: 'var(--secondary)', fontWeight: 700 }}>
+                      {cron.title}
+                    </span>
+                    <span className="tabular-nums" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                      {cron.date}
+                    </span>
+                  </div>
+                  <div style={{ fontFamily: 'var(--cinzel-font)', fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                    {cron.subtitle}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.25rem', fontSize: '0.76rem' }}>
+                    <span style={{ color: 'var(--accent-silver)' }}>{cron.role_in_chronicle}</span>
+                    <span style={{ color: 'var(--primary)', fontWeight: 600 }}>Leer crónica →</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* OPSEC-Gated Discord & Personal Hangar Section */}
         <section className="surface-monolith" style={{ padding: '1.75rem' }}>

@@ -468,10 +468,25 @@ const RenderBlock: React.FC<{ block: ChronicleBlock }> = ({ block }) => {
 };
 
 // ─── Accordion Item ───────────────────────────────────────────────────────────
-const ChronicleCard: React.FC<{ chronicle: Chronicle; index: number }> = ({ chronicle, index }) => {
-  const [open, setOpen] = useState(false);
+const ChronicleCard: React.FC<{
+  chronicle: Chronicle;
+  index: number;
+  initialOpen?: boolean;
+}> = ({ chronicle, index, initialOpen = false }) => {
+  const [open, setOpen] = useState(initialOpen);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const cardRef = React.useRef<HTMLDivElement | null>(null);
   const panelId = `chronicle-panel-${chronicle.id}`;
+
+  useEffect(() => {
+    if (initialOpen) {
+      setOpen(true);
+      const timer = window.setTimeout(() => {
+        cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+      return () => window.clearTimeout(timer);
+    }
+  }, [initialOpen]);
 
   const downloadPDF = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -506,6 +521,8 @@ const ChronicleCard: React.FC<{ chronicle: Chronicle; index: number }> = ({ chro
 
   return (
     <motion.div
+      ref={cardRef}
+      id={`chronicle-card-${chronicle.id}`}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 8) * 0.05, duration: 0.4, ease: 'easeOut' }}
@@ -1106,9 +1123,17 @@ const Lore: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              {sorted.map((chronicle, idx) => (
-                <ChronicleCard key={chronicle.id} chronicle={chronicle} index={idx} />
-              ))}
+              {sorted.map((chronicle, idx) => {
+                const targetChronicleId = Number(searchParams.get('chronicle') || 0);
+                return (
+                  <ChronicleCard
+                    key={chronicle.id}
+                    chronicle={chronicle}
+                    index={idx}
+                    initialOpen={targetChronicleId > 0 && targetChronicleId === chronicle.id}
+                  />
+                );
+              })}
             </div>
         </motion.div>
       ) : (

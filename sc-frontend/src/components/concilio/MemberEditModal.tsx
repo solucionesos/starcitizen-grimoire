@@ -17,6 +17,7 @@ import {
   TACTICAL_TOOLTIPS,
 } from '../../constants/terminology';
 import { useToast } from '../AbyssalToast';
+import CharacterPortrait from '../CharacterPortrait';
 import DualLabel, { TacticalTooltip } from '../DualLabel';
 import SealConfirmModal from '../SealConfirmModal';
 import {
@@ -437,29 +438,39 @@ const MemberEditModal: React.FC<MemberEditModalProps> = ({
               />
             </div>
 
-            <div>
+            <div style={{ gridColumn: '1 / -1' }}>
               <label
                 htmlFor={`${formPrefix}-avatar-url`}
-                style={{ display: 'block', fontSize: '0.82rem', color: 'var(--secondary)', marginBottom: '0.3rem' }}
+                style={{ display: 'block', fontSize: '0.82rem', color: 'var(--secondary)', marginBottom: '0.4rem' }}
               >
-                Retrato de Personaje (Flota)
+                Retrato de Personaje (Foto de Perfil en la Flota)
               </label>
-              <select
-                id={`${formPrefix}-avatar-url`}
-                className="select-filter"
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-                disabled={!canManage}
-              >
-                <option value="/characters/sectario.png">Sectario (Estándar / Nuevo)</option>
-                <option value="/characters/ancalagon.png">Ancalagon (Quaker / Heraldo)</option>
-                <option value="/characters/enanimus.png">Enanimus (Profeta)</option>
-                <option value="/characters/denoxx.png">Denoxx (Profeta)</option>
-                <option value="/characters/longhinus.png">Longhinus (Profeta)</option>
-                <option value="/characters/teddy.png">Teddy / Afol86</option>
-                <option value="/characters/phillip.png">Phillip / Unknown-t20</option>
-                <option value="/characters/ryu.png">Ryu</option>
-              </select>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
+                <CharacterPortrait
+                  src={avatarUrl}
+                  alt={`Vista previa de ${displayName || member.display_name}`}
+                  size={56}
+                  borderColor="var(--secondary)"
+                  borderWidth={2}
+                />
+                <select
+                  id={`${formPrefix}-avatar-url`}
+                  className="select-filter"
+                  value={avatarUrl}
+                  onChange={(e) => setAvatarUrl(e.target.value)}
+                  disabled={!canManage}
+                  style={{ flex: 1, minWidth: '220px' }}
+                >
+                  <option value="/characters/sectario.png">Sectario (Estándar / Nuevo)</option>
+                  <option value="/characters/ancalagon.png">Ancalagon (Quaker / Heraldo)</option>
+                  <option value="/characters/enanimus.png">Enanimus (Profeta)</option>
+                  <option value="/characters/denoxx.png">Denoxx (Profeta)</option>
+                  <option value="/characters/longhinus.png">Longhinus (Profeta)</option>
+                  <option value="/characters/teddy.png">Teddy / Afol86</option>
+                  <option value="/characters/phillip.png">Phillip / Unknown-t20</option>
+                  <option value="/characters/ryu.png">Ryuu</option>
+                </select>
+              </div>
             </div>
 
             <div>
