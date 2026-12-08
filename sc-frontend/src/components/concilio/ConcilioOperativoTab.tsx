@@ -37,6 +37,7 @@ import type {
   Verdict,
 } from '../../types';
 import { TACTICAL_TOOLTIPS } from '../../constants/terminology';
+import { useAuth } from '../../context/useAuth';
 import { useToast } from '../AbyssalToast';
 import DualLabel, { TacticalTooltip } from '../DualLabel';
 import SealConfirmModal from '../SealConfirmModal';
@@ -59,6 +60,8 @@ type PendingConfirm =
   | { kind: 'delete-poll'; item: Poll };
 
 const ConcilioOperativoTab: React.FC = () => {
+  const { user } = useAuth();
+  const isAdmin = Boolean(user && user.role === 'admin');
   const { showToast } = useToast();
   const fieldPrefix = useId();
 
@@ -1019,33 +1022,35 @@ const ConcilioOperativoTab: React.FC = () => {
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        className="btn-primary"
-                        disabled={isBusy || !isOpen}
-                        onClick={() => setConfirmState({ kind: 'close-poll', item: p })}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.48rem 0.85rem' }}
-                      >
-                        <CheckCircle2 size={14} aria-hidden="true" />
-                        {isOpen ? 'Sellar y Dictar Veredicto' : 'Ya Sellada'}
-                      </button>
+                    {isAdmin && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          disabled={isBusy || !isOpen}
+                          onClick={() => setConfirmState({ kind: 'close-poll', item: p })}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.48rem 0.85rem' }}
+                        >
+                          <CheckCircle2 size={14} aria-hidden="true" />
+                          {isOpen ? 'Sellar y Dictar Veredicto' : 'Ya Sellada'}
+                        </button>
 
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        disabled={isBusy}
-                        onClick={() => setConfirmState({ kind: 'delete-poll', item: p })}
-                        aria-label={`Eliminar Cónclave ${p.title}`}
-                        style={{
-                          padding: '0.48rem 0.75rem',
-                          borderColor: 'rgba(196, 30, 58, 0.45)',
-                          color: '#fca5a5',
-                        }}
-                      >
-                        <Trash2 size={14} aria-hidden="true" />
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          disabled={isBusy}
+                          onClick={() => setConfirmState({ kind: 'delete-poll', item: p })}
+                          aria-label={`Eliminar Cónclave ${p.title}`}
+                          style={{
+                            padding: '0.48rem 0.75rem',
+                            borderColor: 'rgba(196, 30, 58, 0.45)',
+                            color: '#fca5a5',
+                          }}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
                   </article>
                 );
               })}

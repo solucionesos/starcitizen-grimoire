@@ -1,8 +1,7 @@
 import { Router, Response } from 'express';
 import {
   requireApproved,
-  requireOfficerOrAbove,
-  requireCouncil,
+  requireAdmin,
   optionalAuth,
   verifySyncToken,
   AuthenticatedRequest,
@@ -419,17 +418,11 @@ conclaveRouter.post('/:id/vote', requireApproved, (req: AuthenticatedRequest, re
   }
 });
 
-// POST /api/polls/:id/close
-conclaveRouter.post('/:id/close', requireOfficerOrAbove, (req: AuthenticatedRequest, res: Response) => {
+// POST /api/polls/:id/close (Solo Heraldo / Admin)
+conclaveRouter.post('/:id/close', requireAdmin, (req: AuthenticatedRequest, res: Response) => {
   const pollId = String(req.params.id || '');
   const poll = db.prepare('SELECT * FROM polls WHERE id = ?').get(pollId) as any;
   if (!poll) return res.status(404).json({ error: 'Deliberación no hallada' });
-
-  if (req.user!.role === 'oficial' && poll.creator_id !== req.user!.userId) {
-    return res.status(403).json({
-      error: 'Solo el oficial convocante, los Profetas del Concilio o el Heraldo pueden sellar esta deliberación.',
-    });
-  }
 
   if (poll.status === 'closed') {
     return res.status(400).json({ error: 'Esta deliberación del Cónclave ya ha sido sellada.' });
@@ -440,13 +433,11 @@ conclaveRouter.post('/:id/close', requireOfficerOrAbove, (req: AuthenticatedRequ
     return res.status(400).json({ error: 'La deliberación no cuenta con opciones.' });
   }
 
-  if (['consejo', 'admin'].includes(req.user?.role || '')) {
-    logCouncilAction(req.user!.userId, 'POLL_CLOSED', null, {
-      poll_id: pollId,
-      title: poll.title,
-      winner: result.winner,
-    });
-  }
+  logCouncilAction(req.user!.userId, 'POLL_CLOSED', null, {
+    poll_id: pollId,
+    title: poll.title,
+    winner: result.winner,
+  });
 
   res.json({
     success: true,
@@ -455,8 +446,8 @@ conclaveRouter.post('/:id/close', requireOfficerOrAbove, (req: AuthenticatedRequ
   });
 });
 
-// DELETE /api/polls/:id (Solo Consejo o Heraldo)
-conclaveRouter.delete('/:id', requireCouncil, (req: AuthenticatedRequest, res: Response) => {
+// DELETE /api/polls/:id (Solo Heraldo / Admin)
+conclaveRouter.delete('/:id', requireAdmin, (req: AuthenticatedRequest, res: Response) => {
   const pollId = String(req.params.id || '');
   const poll = db.prepare('SELECT * FROM polls WHERE id = ?').get(pollId) as any;
   if (!poll) return res.status(404).json({ error: 'Deliberación no hallada' });

@@ -116,7 +116,7 @@ export const Conclave: React.FC = () => {
 
   const isApproved = Boolean(user && user.status === 'approved');
   const isOfficerOrCouncil = Boolean(user && ['oficial', 'consejo', 'admin'].includes(user.role));
-  const isCouncilOrAdmin = Boolean(user && ['consejo', 'admin'].includes(user.role));
+  const isAdmin = Boolean(user && user.role === 'admin');
   const userRankLevel = user?.rank_level ?? 0;
 
   const setStatusFilter = (nextStatus: PollStatusFilter) => {
@@ -813,10 +813,7 @@ export const Conclave: React.FC = () => {
                 const hasVoted = Boolean(poll.user_voted_option_id);
                 const requiredRank = getRankMeta(poll.min_rank_level);
                 const canVoteByRank = userRankLevel >= poll.min_rank_level;
-                const canCloseThisPoll =
-                  isOpen &&
-                  Boolean(user) &&
-                  (isCouncilOrAdmin || (user!.role === 'oficial' && poll.creator_id === user!.id));
+                const canCloseThisPoll = isOpen && isAdmin;
 
                 return (
                   <article
@@ -1084,7 +1081,7 @@ export const Conclave: React.FC = () => {
                           </button>
                         )}
 
-                        {isCouncilOrAdmin && (
+                        {isAdmin && (
                           <button
                             type="button"
                             className="btn-secondary"
