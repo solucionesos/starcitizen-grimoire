@@ -392,6 +392,9 @@ export interface Poll {
   winner_option_id?: string;
   total_votes: number;
   user_voted_option_id?: string;
+  user_voted_at?: string | null;
+  vote_lock_at?: string | null;
+  vote_locked?: boolean;
   options: PollOption[];
   created_at: string;
 }

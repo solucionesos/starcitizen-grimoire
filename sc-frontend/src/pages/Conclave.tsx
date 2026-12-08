@@ -76,6 +76,7 @@ export const Conclave: React.FC = () => {
   const [polls, setPolls] = useState<Poll[]>([]);
   const [loading, setLoading] = useState(true);
   const [votingPollId, setVotingPollId] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [confirmModal, setConfirmModal] = useState<{
     mode: 'close' | 'delete';
     pollId: string;
@@ -127,6 +128,11 @@ export const Conclave: React.FC = () => {
 
   useEffect(() => {
     document.title = 'Star Grimoire | El Cónclave';
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 15_000);
+    return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -811,6 +817,15 @@ export const Conclave: React.FC = () => {
                 {filteredPolls.map((poll) => {
                 const isOpen = poll.status === 'open';
                 const hasVoted = Boolean(poll.user_voted_option_id);
+                const voteLockMs = poll.vote_lock_at ? Date.parse(poll.vote_lock_at) : null;
+                const isVoteLocked =
+                  hasVoted &&
+                  (Boolean(poll.vote_locked) ||
+                    (voteLockMs !== null && !Number.isNaN(voteLockMs) && nowMs >= voteLockMs));
+                const voteChangeMinutesLeft =
+                  hasVoted && !isVoteLocked && voteLockMs !== null && !Number.isNaN(voteLockMs)
+                    ? Math.max(1, Math.ceil((voteLockMs - nowMs) / 60_000))
+                    : 0;
                 const requiredRank = getRankMeta(poll.min_rank_level);
                 const canVoteByRank = userRankLevel >= poll.min_rank_level;
                 const canCloseThisPoll = isOpen && isAdmin;
@@ -1021,10 +1036,20 @@ export const Conclave: React.FC = () => {
                                     padding: '0.45rem 0.9rem',
                                     minWidth: '98px',
                                   }}
-                                  disabled={votingPollId === poll.id || !canVoteByRank}
+                                  disabled={votingPollId === poll.id || !canVoteByRank || isVoteLocked}
                                   onClick={() => void handleCastVote(poll.id, option.id)}
                                 >
-                                  {!canVoteByRank ? 'BLOQUEADO' : isSelected ? 'TU VOTO' : 'VOTAR'}
+                                  {!canVoteByRank
+                                    ? 'BLOQUEADO'
+                                    : isVoteLocked
+                                      ? isSelected
+                                        ? 'VOTO SELLADO'
+                                        : 'BLOQUEADO'
+                                      : isSelected
+                                        ? 'TU VOTO'
+                                        : hasVoted
+                                          ? 'CAMBIAR VOTO'
+                                          : 'VOTAR'}
                                 </button>
                               )}
                             </div>
@@ -1052,7 +1077,15 @@ export const Conclave: React.FC = () => {
                           {poll.total_votes} hermanos
                         </strong>{' '}
                         han alzado su voz.
-                        {hasVoted && <span style={{ color: 'var(--secondary)', marginLeft: '0.5rem' }}>✦ Has votado</span>}
+                        {hasVoted && (
+                          <span style={{ color: 'var(--secondary)', marginLeft: '0.5rem' }}>
+                            {isVoteLocked
+                              ? '✦ Voto sellado definitivamente'
+                              : isOpen && voteChangeMinutesLeft > 0
+                                ? `✦ Has votado (editable ~${voteChangeMinutesLeft} min)`
+                                : '✦ Has votado'}
+                          </span>
+                        )}
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>

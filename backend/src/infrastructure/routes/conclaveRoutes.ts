@@ -12,6 +12,32 @@ import crypto from 'node:crypto';
 
 export const conclaveRouter = Router();
 
+const VOTE_CHANGE_WINDOW_MS = 10 * 60 * 1000; // 10 minutos
+
+function parseUtcTimestampMs(raw: string | null | undefined): number | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(trimmed)
+    ? `${trimmed.replace(' ', 'T')}Z`
+    : trimmed;
+  const ms = Date.parse(normalized);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+function computeVoteLockMeta(userVotedAt: string | null | undefined) {
+  const votedMs = parseUtcTimestampMs(userVotedAt);
+  if (votedMs === null) {
+    return { user_voted_at: null, vote_lock_at: null, vote_locked: false };
+  }
+  const lockMs = votedMs + VOTE_CHANGE_WINDOW_MS;
+  return {
+    user_voted_at: new Date(votedMs).toISOString(),
+    vote_lock_at: new Date(lockMs).toISOString(),
+    vote_locked: Date.now() >= lockMs,
+  };
+}
+
 // Cierra una deliberación, genera el Veredicto y ejecuta su efecto vinculante en Edictos
 function finalizePoll(poll: any) {
   const optionsWithVotes = db
@@ -193,12 +219,13 @@ conclaveRouter.get('/', requireApproved, (req: AuthenticatedRequest, res: Respon
     .prepare(
       `SELECT p.*, u.display_name as creator_name,
               (SELECT COUNT(*) FROM votes v WHERE v.poll_id = p.id) as total_votes,
-              (SELECT option_id FROM votes v WHERE v.poll_id = p.id AND v.user_id = ?) as user_voted_option_id
+              (SELECT option_id FROM votes v WHERE v.poll_id = p.id AND v.user_id = ?) as user_voted_option_id,
+              (SELECT created_at FROM votes v WHERE v.poll_id = p.id AND v.user_id = ?) as user_voted_at
        FROM polls p
        LEFT JOIN users u ON p.creator_id = u.id
        ORDER BY p.status DESC, p.created_at DESC`
     )
-    .all(userId) as any[];
+    .all(userId, userId) as any[];
 
   const enriched = polls.map((p) => {
     const options = db
@@ -212,6 +239,7 @@ conclaveRouter.get('/', requireApproved, (req: AuthenticatedRequest, res: Respon
 
     return {
       ...p,
+      ...computeVoteLockMeta(p.user_voted_at),
       options,
     };
   });
@@ -307,12 +335,13 @@ conclaveRouter.get('/:id', requireApproved, (req: AuthenticatedRequest, res: Res
     .prepare(
       `SELECT p.*, u.display_name as creator_name,
               (SELECT COUNT(*) FROM votes v WHERE v.poll_id = p.id) as total_votes,
-              (SELECT option_id FROM votes v WHERE v.poll_id = p.id AND v.user_id = ?) as user_voted_option_id
+              (SELECT option_id FROM votes v WHERE v.poll_id = p.id AND v.user_id = ?) as user_voted_option_id,
+              (SELECT created_at FROM votes v WHERE v.poll_id = p.id AND v.user_id = ?) as user_voted_at
        FROM polls p
        LEFT JOIN users u ON p.creator_id = u.id
        WHERE p.id = ?`
     )
-    .get(userId, pollId) as any;
+    .get(userId, userId, pollId) as any;
 
   if (!poll) return res.status(404).json({ error: 'Deliberación no hallada en el Concilio del Vacío.' });
 
@@ -325,7 +354,7 @@ conclaveRouter.get('/:id', requireApproved, (req: AuthenticatedRequest, res: Res
     )
     .all(pollId);
 
-  res.json({ ...poll, options });
+  res.json({ ...poll, ...computeVoteLockMeta(poll.user_voted_at), options });
 });
 
 // POST /api/polls (Convocar deliberación en el Concilio del Vacío)
@@ -401,14 +430,31 @@ conclaveRouter.post('/:id/vote', requireApproved, (req: AuthenticatedRequest, re
   const option = db.prepare('SELECT * FROM poll_options WHERE id = ? AND poll_id = ?').get(option_id, pollId);
   if (!option) return res.status(400).json({ error: 'Opción no válida en este Concilio.' });
 
-  const voteId = crypto.randomUUID();
   try {
+    const existingVote = db
+      .prepare('SELECT id, option_id, created_at FROM votes WHERE poll_id = ? AND user_id = ?')
+      .get(pollId, userId) as { id: string; option_id: string; created_at: string } | undefined;
+
+    if (existingVote) {
+      const votedMs = parseUtcTimestampMs(existingVote.created_at);
+      if (votedMs !== null && Date.now() - votedMs >= VOTE_CHANGE_WINDOW_MS) {
+        return res.status(403).json({
+          error:
+            'El sello de tu voto ya ha fraguado. Han transcurrido más de 10 minutos desde su emisión y no puede ser modificado.',
+        });
+      }
+
+      db.prepare('UPDATE votes SET option_id = ? WHERE id = ?').run(option_id, existingVote.id);
+      return res.json({
+        success: true,
+        message: 'Tu voluntad ha sido actualizada en el Concilio del Vacío. IN NOMINI OBLIVIONIS.',
+      });
+    }
+
+    const voteId = crypto.randomUUID();
     db.prepare(
       `INSERT INTO votes (id, poll_id, user_id, option_id)
-       VALUES (?, ?, ?, ?)
-       ON CONFLICT(poll_id, user_id) DO UPDATE SET
-         option_id = excluded.option_id,
-         created_at = CURRENT_TIMESTAMP`
+       VALUES (?, ?, ?, ?)`
     ).run(voteId, pollId, userId, option_id);
 
     res.json({ success: true, message: 'Tu voluntad ha sido grabada en el Concilio del Vacío. IN NOMINI OBLIVIONIS.' });
