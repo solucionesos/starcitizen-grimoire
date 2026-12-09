@@ -260,28 +260,45 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
           onSubmit={handleCreate}
           className="surface-monolith"
           style={{
-            padding: '1.5rem',
-            borderTop: '2px solid var(--secondary)',
+            padding: '1.75rem',
+            borderTop: '3px solid var(--secondary)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '1rem',
+            gap: '1.25rem',
           }}
         >
-          <div style={{ fontFamily: 'var(--cinzel-font)', color: 'var(--secondary)', fontSize: '1rem', letterSpacing: '1px' }}>
-            NUEVA CONVOCATORIA DEL CONCILIO
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+              flexWrap: 'wrap',
+              paddingBottom: '0.85rem',
+              borderBottom: '1px solid rgba(212, 175, 55, 0.18)',
+            }}
+          >
+            <DualLabel
+              sacred="PROCLAMAR NUEVA CONVOCATORIA DEL CONCILIO"
+              tactical="Define una actividad, grupo o equipo para que los hermanos puedan postularse"
+              size="md"
+              sacredColor="var(--secondary)"
+            />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1.1rem' }}>
             <div>
-              <label htmlFor={`${fieldPrefix}-kind`} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--accent-silver)', marginBottom: '0.35rem' }}>
+              <label
+                htmlFor={`${fieldPrefix}-kind`}
+                style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
+              >
                 Tipo de Convocatoria
               </label>
               <select
                 id={`${fieldPrefix}-kind`}
                 value={kind}
                 onChange={(e) => setKind(e.target.value as SquadKind)}
-                className="input-abyssal"
-                style={{ width: '100%' }}
+                className="select-filter"
               >
                 <option value="actividad">Actividad Táctica (Evento / Sesión)</option>
                 <option value="grupo">Grupo de Expedición (Minería / Comercio / Exploración)</option>
@@ -290,7 +307,10 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
             </div>
 
             <div>
-              <label htmlFor={`${fieldPrefix}-title`} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--accent-silver)', marginBottom: '0.35rem' }}>
+              <label
+                htmlFor={`${fieldPrefix}-title`}
+                style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
+              >
                 Título *
               </label>
               <input
@@ -299,14 +319,16 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ej. Escuadra de Asalto FPS — Orison"
-                className="input-abyssal"
-                style={{ width: '100%' }}
+                placeholder="Ej. Escuadra de Asalto FPS — Orison…"
+                className="search-input"
               />
             </div>
 
             <div>
-              <label htmlFor={`${fieldPrefix}-max`} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--accent-silver)', marginBottom: '0.35rem' }}>
+              <label
+                htmlFor={`${fieldPrefix}-max`}
+                style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
+              >
                 Cupo Máximo de Jugadores *
               </label>
               <input
@@ -317,14 +339,16 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
                 required
                 value={maxMembers}
                 onChange={(e) => setMaxMembers(Math.max(1, Number(e.target.value) || 1))}
-                className="input-abyssal"
-                style={{ width: '100%' }}
+                className="search-input tabular-nums"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor={`${fieldPrefix}-desc`} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--accent-silver)', marginBottom: '0.35rem' }}>
+            <label
+              htmlFor={`${fieldPrefix}-desc`}
+              style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
+            >
               Descripción, Requisitos y Propósito *
             </label>
             <textarea
@@ -333,15 +357,18 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe el objetivo de la actividad/grupo/equipo, horario habitual o equipamiento recomendado..."
-              className="input-abyssal"
-              style={{ width: '100%', resize: 'vertical' }}
+              placeholder="Describe el objetivo de la actividad, grupo o equipo, horario habitual o equipamiento recomendado…"
+              className="search-input"
+              style={{ resize: 'vertical' }}
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1.1rem' }}>
             <div>
-              <label htmlFor={`${fieldPrefix}-loc`} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--accent-silver)', marginBottom: '0.35rem' }}>
+              <label
+                htmlFor={`${fieldPrefix}-loc`}
+                style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
+              >
                 Sector / Ubicación (Opcional)
               </label>
               <input
@@ -349,14 +376,16 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="Ej. Pyro VI, Stanton — Orison, Nyx..."
-                className="input-abyssal"
-                style={{ width: '100%' }}
+                placeholder="Ej. Pyro VI, Stanton — Orison, Nyx…"
+                className="search-input"
               />
             </div>
 
             <div>
-              <label htmlFor={`${fieldPrefix}-date`} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--accent-silver)', marginBottom: '0.35rem' }}>
+              <label
+                htmlFor={`${fieldPrefix}-date`}
+                style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
+              >
                 Fecha y Hora (Opcional)
               </label>
               <input
@@ -364,14 +393,16 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
                 type="datetime-local"
                 value={scheduledDate}
                 onChange={(e) => setScheduledDate(e.target.value)}
-                className="input-abyssal"
-                style={{ width: '100%' }}
+                className="search-input"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor={`${fieldPrefix}-roles`} style={{ display: 'block', fontSize: '0.78rem', color: 'var(--accent-silver)', marginBottom: '0.35rem' }}>
+            <label
+              htmlFor={`${fieldPrefix}-roles`}
+              style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
+            >
               Roles Buscados (separados por coma o elige abajo)
             </label>
             <input
@@ -379,11 +410,11 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
               type="text"
               value={rolesInput}
               onChange={(e) => setRolesInput(e.target.value)}
-              placeholder="Ej. Comandante, Artillero, Infantería, Médico..."
-              className="input-abyssal"
-              style={{ width: '100%', marginBottom: '0.55rem' }}
+              placeholder="Ej. Comandante, Artillero, Infantería, Médico…"
+              className="search-input"
+              style={{ marginBottom: '0.65rem' }}
             />
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
               {QUICK_ROLE_SUGGESTIONS.map((role) => {
                 const active = selectedRolesSet.has(role.toLowerCase());
                 return (
@@ -391,14 +422,14 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
                     key={role}
                     type="button"
                     onClick={() => toggleSuggestedRole(role)}
+                    className={`filter-btn ${active ? 'active' : ''}`}
                     style={{
-                      padding: '0.28rem 0.65rem',
-                      fontSize: '0.72rem',
+                      padding: '0.32rem 0.72rem',
+                      fontSize: '0.74rem',
                       borderRadius: '999px',
-                      cursor: 'pointer',
-                      border: `1px solid ${active ? 'var(--secondary)' : 'rgba(255,255,255,0.16)'}`,
-                      background: active ? 'rgba(212, 175, 55, 0.2)' : 'rgba(15, 7, 9, 0.7)',
-                      color: active ? 'var(--secondary)' : 'var(--accent-silver)',
+                      borderColor: active ? 'var(--secondary)' : undefined,
+                      background: active ? 'rgba(212, 175, 55, 0.22)' : undefined,
+                      color: active ? 'var(--secondary)' : undefined,
                     }}
                   >
                     {active ? '✓ ' : '+ '}
@@ -409,7 +440,15 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.4rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '0.75rem',
+              paddingTop: '0.85rem',
+              borderTop: '1px solid rgba(255, 255, 255, 0.07)',
+            }}
+          >
             <button type="button" className="btn-secondary" onClick={() => setShowForm(false)}>
               Cancelar
             </button>
@@ -598,10 +637,11 @@ const ConcilioEquiposTab: React.FC<ConcilioEquiposTabProps> = ({
                     value={squad.status}
                     disabled={busyId === squad.id}
                     onChange={(e) => void handleStatusChange(squad, e.target.value as SquadStatus)}
-                    className="input-abyssal"
+                    className="select-filter"
                     style={{
-                      fontSize: '0.78rem',
-                      padding: '0.4rem 0.65rem',
+                      width: 'auto',
+                      fontSize: '0.8rem',
+                      padding: '0.45rem 0.75rem',
                       borderColor: statusMeta.color,
                       color: statusMeta.color,
                     }}

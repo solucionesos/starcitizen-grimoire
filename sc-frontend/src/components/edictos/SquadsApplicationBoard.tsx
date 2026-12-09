@@ -462,24 +462,24 @@ const SquadsApplicationBoard: React.FC<SquadsApplicationBoardProps> = ({
                 <form
                   onSubmit={(e) => void handleApplySubmit(e, squad)}
                   style={{
-                    padding: '1.1rem 1.2rem',
+                    padding: '1.25rem 1.35rem',
                     borderRadius: '6px',
-                    border: '1px solid rgba(212, 175, 55, 0.38)',
-                    background: 'rgba(10, 4, 6, 0.82)',
+                    border: '1px solid rgba(212, 175, 55, 0.35)',
+                    background: 'rgba(12, 5, 6, 0.9)',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '0.85rem',
+                    gap: '1rem',
                   }}
                 >
-                  <div style={{ fontFamily: 'var(--cinzel-font)', color: 'var(--secondary)', fontSize: '0.88rem', letterSpacing: '0.8px' }}>
+                  <div style={{ fontFamily: 'var(--cinzel-font)', color: 'var(--secondary)', fontSize: '0.92rem', letterSpacing: '1px' }}>
                     POSTULACIÓN PARA «{squad.title.toUpperCase()}»
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
                     <div>
                       <label
                         htmlFor={`${fieldPrefix}-role-${squad.id}`}
-                        style={{ display: 'block', fontSize: '0.76rem', color: 'var(--accent-silver)', marginBottom: '0.3rem' }}
+                        style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
                       >
                         Rol con el que te postulas *
                       </label>
@@ -489,25 +489,24 @@ const SquadsApplicationBoard: React.FC<SquadsApplicationBoardProps> = ({
                         required
                         value={roleRequested}
                         onChange={(e) => setRoleRequested(e.target.value)}
-                        placeholder="Ej. Artillero, Piloto, Infantería..."
-                        className="input-abyssal"
-                        style={{ width: '100%' }}
+                        placeholder="Ej. Artillero, Piloto, Infantería…"
+                        className="search-input"
                       />
                       {squad.roles_needed.length > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.4rem' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.45rem' }}>
                           {squad.roles_needed.map((r) => (
                             <button
                               key={r}
                               type="button"
                               onClick={() => setRoleRequested(r)}
+                              className={`filter-btn ${roleRequested === r ? 'active' : ''}`}
                               style={{
-                                padding: '0.16rem 0.5rem',
-                                fontSize: '0.7rem',
+                                padding: '0.2rem 0.55rem',
+                                fontSize: '0.72rem',
                                 borderRadius: '999px',
-                                cursor: 'pointer',
-                                border: `1px solid ${roleRequested === r ? 'var(--secondary)' : 'rgba(255,255,255,0.16)'}`,
-                                background: roleRequested === r ? 'rgba(212, 175, 55, 0.2)' : 'transparent',
-                                color: roleRequested === r ? 'var(--secondary)' : 'var(--text-muted)',
+                                borderColor: roleRequested === r ? 'var(--secondary)' : undefined,
+                                background: roleRequested === r ? 'rgba(212, 175, 55, 0.22)' : undefined,
+                                color: roleRequested === r ? 'var(--secondary)' : undefined,
                               }}
                             >
                               {r}
@@ -520,7 +519,7 @@ const SquadsApplicationBoard: React.FC<SquadsApplicationBoardProps> = ({
                     <div>
                       <label
                         htmlFor={`${fieldPrefix}-ship-${squad.id}`}
-                        style={{ display: 'block', fontSize: '0.76rem', color: 'var(--accent-silver)', marginBottom: '0.3rem' }}
+                        style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
                       >
                         Arca Estelar de tu Hangar (Opcional)
                       </label>
@@ -528,8 +527,7 @@ const SquadsApplicationBoard: React.FC<SquadsApplicationBoardProps> = ({
                         id={`${fieldPrefix}-ship-${squad.id}`}
                         value={selectedShipId}
                         onChange={(e) => setSelectedShipId(e.target.value)}
-                        className="input-abyssal"
-                        style={{ width: '100%' }}
+                        className="select-filter"
                       >
                         <option value="">Sin nave propia (Tripulante / Infantería)</option>
                         {operationalShips.map((ship) => (
@@ -545,7 +543,7 @@ const SquadsApplicationBoard: React.FC<SquadsApplicationBoardProps> = ({
                   <div>
                     <label
                       htmlFor={`${fieldPrefix}-note-${squad.id}`}
-                      style={{ display: 'block', fontSize: '0.76rem', color: 'var(--accent-silver)', marginBottom: '0.3rem' }}
+                      style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '0.35rem' }}
                     >
                       Nota / Disponibilidad (Opcional)
                     </label>
@@ -554,9 +552,9 @@ const SquadsApplicationBoard: React.FC<SquadsApplicationBoardProps> = ({
                       rows={2}
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
-                      placeholder="Indica tu disponibilidad horaria, experiencia o equipamiento..."
-                      className="input-abyssal"
-                      style={{ width: '100%', resize: 'vertical' }}
+                      placeholder="Indica tu disponibilidad horaria, experiencia o equipamiento…"
+                      className="search-input"
+                      style={{ resize: 'vertical' }}
                     />
                   </div>
 
