@@ -31,6 +31,11 @@ export const TERMINOLOGY = {
     tactical: 'Misiones / Eventos de Escuadra',
     path: '/edictos?tab=cruzadas',
   },
+  escuadras: {
+    sacred: 'Convocatorias de Escuadra',
+    tactical: 'Actividades, Grupos & Equipos (Postulaciones)',
+    path: '/edictos?tab=equipos',
+  },
   calendario: {
     sacred: 'Calendario Abisal',
     tactical: 'Agenda de Eventos (+930 años / Hora Local)',

@@ -1,6 +1,7 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 import type {
   AbyssalMark,
+  ApplySquadPayload,
   AuditLogsQueryParams,
   Blueprint,
   BrotherProfile,
@@ -13,6 +14,7 @@ import type {
   CreateMemberShipPayload,
   CreateObjectivePayload,
   CreatePollPayload,
+  CreateSquadPayload,
   Crusade,
   CrusadeDetail,
   CrusadeSignupPayload,
@@ -29,10 +31,13 @@ import type {
   Resource,
   SaveChroniclePayload,
   Ship,
+  SquadActivity,
+  SquadApplicationStatus,
   UpdateCouncilUserPayload,
   UpdateMemberShipPayload,
   UpdateObjectivePayload,
   UpdateProfilePayload,
+  UpdateSquadPayload,
   UpdateVerdictPayload,
   UserChronicleParticipation,
   VehicleComponent,
@@ -830,3 +835,86 @@ export const getCouncilAuditLogs = (
       }
       return { logs: [], total: 0 };
     });
+
+// ── Squads / Activities / Teams (Convocatorias del Concilio) ──
+
+export const getSquads = (params?: {
+  kind?: string;
+  status?: string;
+}): Promise<SquadActivity[]> =>
+  api
+    .get<SquadActivity[] | null>('/squads', { params })
+    .then((res) => unwrapArray<SquadActivity>(res.data));
+
+export const createSquad = (
+  payload: CreateSquadPayload,
+): Promise<{ success: boolean; message?: string; squad?: SquadActivity }> =>
+  api
+    .post<{ success?: boolean; message?: string; squad?: SquadActivity } | null>('/squads', payload)
+    .then((res) => {
+      if (!isPlainObject(res.data)) return { success: false };
+      return {
+        success: typeof res.data.success === 'boolean' ? res.data.success : true,
+        ...(typeof res.data.message === 'string' ? { message: res.data.message } : {}),
+        ...(isPlainObject(res.data.squad)
+          ? { squad: res.data.squad as unknown as SquadActivity }
+          : {}),
+      };
+    });
+
+export const updateSquad = (
+  id: string,
+  payload: UpdateSquadPayload,
+): Promise<{ success: boolean; message?: string; squad?: SquadActivity }> =>
+  api
+    .patch<{ success?: boolean; message?: string; squad?: SquadActivity } | null>(
+      `/squads/${encodeURIComponent(id)}`,
+      payload,
+    )
+    .then((res) => {
+      if (!isPlainObject(res.data)) return { success: false };
+      return {
+        success: typeof res.data.success === 'boolean' ? res.data.success : true,
+        ...(typeof res.data.message === 'string' ? { message: res.data.message } : {}),
+        ...(isPlainObject(res.data.squad)
+          ? { squad: res.data.squad as unknown as SquadActivity }
+          : {}),
+      };
+    });
+
+export const deleteSquad = (id: string): Promise<{ success: boolean; message?: string }> =>
+  api
+    .delete<{ success?: boolean; message?: string } | null>(`/squads/${encodeURIComponent(id)}`)
+    .then((res) => unwrapMutationResult(res.data));
+
+export const applyToSquad = (
+  squadId: string,
+  payload: ApplySquadPayload,
+): Promise<{ success: boolean; message?: string }> =>
+  api
+    .post<{ success?: boolean; message?: string } | null>(
+      `/squads/${encodeURIComponent(squadId)}/apply`,
+      payload,
+    )
+    .then((res) => unwrapMutationResult(res.data, true));
+
+export const withdrawSquadApplication = (
+  squadId: string,
+): Promise<{ success: boolean; message?: string }> =>
+  api
+    .delete<{ success?: boolean; message?: string } | null>(
+      `/squads/${encodeURIComponent(squadId)}/apply`,
+    )
+    .then((res) => unwrapMutationResult(res.data, true));
+
+export const reviewSquadApplication = (
+  squadId: string,
+  appId: string,
+  status: SquadApplicationStatus,
+): Promise<{ success: boolean; message?: string }> =>
+  api
+    .patch<{ success?: boolean; message?: string } | null>(
+      `/squads/${encodeURIComponent(squadId)}/applications/${encodeURIComponent(appId)}`,
+      { status },
+    )
+    .then((res) => unwrapMutationResult(res.data, true));

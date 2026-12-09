@@ -50,9 +50,10 @@ import DragonIcon from '../components/DragonIcon';
 import { DualLabel, TacticalTooltip } from '../components/DualLabel';
 import { useToast } from '../components/AbyssalToast';
 import SealConfirmModal from '../components/SealConfirmModal';
+import SquadsApplicationBoard from '../components/edictos/SquadsApplicationBoard';
 import { toAbyssalYear } from '../utils/abyssalDate';
 
-type EdictosTab = 'designios' | 'cruzadas' | 'calendario';
+type EdictosTab = 'designios' | 'cruzadas' | 'equipos' | 'calendario';
 type ObjectiveScopeFilter = 'all' | 'org' | 'mine';
 
 const CLOSED_CRUSADE_STATUSES = new Set(['victoriosa', 'completada', 'archivada', 'cancelada']);
@@ -107,7 +108,7 @@ function extractErrorMsg(err: unknown, fallback: string): string {
 }
 
 function parseTab(raw: string | null): EdictosTab {
-  if (raw === 'designios' || raw === 'cruzadas' || raw === 'calendario') return raw;
+  if (raw === 'designios' || raw === 'cruzadas' || raw === 'equipos' || raw === 'calendario') return raw;
   return 'designios';
 }
 
@@ -674,6 +675,24 @@ export const Edictos: React.FC = () => {
             <DualLabel
               sacred={TERMINOLOGY.cruzadas.sacred}
               tactical={TERMINOLOGY.cruzadas.tactical}
+              size="sm"
+            />
+          </button>
+
+          <button
+            id={`${formIdPrefix}-tab-equipos`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'equipos'}
+            aria-controls={activeTab === 'equipos' ? `${formIdPrefix}-panel-equipos` : undefined}
+            className={`filter-btn ${activeTab === 'equipos' ? 'active' : ''}`}
+            onClick={() => setActiveTab('equipos')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem', padding: '0.6rem 1.2rem' }}
+          >
+            <Users size={16} aria-hidden="true" />
+            <DualLabel
+              sacred={TERMINOLOGY.escuadras.sacred}
+              tactical={TERMINOLOGY.escuadras.tactical}
               size="sm"
             />
           </button>
@@ -1524,6 +1543,16 @@ export const Edictos: React.FC = () => {
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {isApproved && activeTab === 'equipos' && (
+        <div
+          id={`${formIdPrefix}-panel-equipos`}
+          role="tabpanel"
+          aria-labelledby={`${formIdPrefix}-tab-equipos`}
+        >
+          <SquadsApplicationBoard operationalShips={operationalShips} />
         </div>
       )}
     </div>

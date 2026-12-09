@@ -7,9 +7,10 @@ import {
   ScrollText,
   ShieldAlert,
   Swords,
+  UserPlus,
   Users,
 } from 'lucide-react';
-import { getCouncilUsers } from '../api/client';
+import { getCouncilUsers, getSquads } from '../api/client';
 import { useAuth } from '../context/useAuth';
 import type { BrotherProfile } from '../types';
 import { ROLE_META, TERMINOLOGY } from '../constants/terminology';
@@ -18,6 +19,7 @@ import DualLabel from '../components/DualLabel';
 import SealConfirmModal from '../components/SealConfirmModal';
 import ConcilioActasTab from '../components/concilio/ConcilioActasTab';
 import ConcilioCronicasTab from '../components/concilio/ConcilioCronicasTab';
+import ConcilioEquiposTab from '../components/concilio/ConcilioEquiposTab';
 import ConcilioOperativoTab from '../components/concilio/ConcilioOperativoTab';
 import ConcilioPersonalTab from '../components/concilio/ConcilioPersonalTab';
 import {
@@ -37,6 +39,7 @@ const ConcilioAdmin: React.FC = () => {
 
   const [users, setUsers] = useState<BrotherProfile[]>([]);
   const [pendingCount, setPendingCount] = useState<number>(0);
+  const [pendingSquadApps, setPendingSquadApps] = useState<number>(0);
   const [usersLoading, setUsersLoading] = useState<boolean>(true);
   const [usersError, setUsersError] = useState<string | null>(null);
   const cronicasDirtyRef = useRef<boolean>(false);
@@ -71,10 +74,16 @@ const ConcilioAdmin: React.FC = () => {
     let active = true;
     void (async () => {
       try {
-        const res = await getCouncilUsers();
+        const [res, squadsRes] = await Promise.all([
+          getCouncilUsers(),
+          getSquads().catch(() => []),
+        ]);
         if (!active) return;
         setUsers(res.users);
         setPendingCount(res.pending_count);
+        setPendingSquadApps(
+          squadsRes.reduce((acc, s) => acc + (s.pending_count || 0), 0),
+        );
         setUsersError(null);
       } catch (err: unknown) {
         if (!active) return;
@@ -231,6 +240,13 @@ const ConcilioAdmin: React.FC = () => {
       sacred: 'Mando Operativo',
       tactical: 'Veredictos, Cruzadas, Designios & Cónclave',
       icon: <Swords size={18} aria-hidden="true" />,
+    },
+    {
+      id: 'equipos',
+      sacred: 'Escuadras & Equipos',
+      tactical: 'Publicar Actividades, Grupos & Postulaciones',
+      icon: <UserPlus size={18} aria-hidden="true" />,
+      badge: pendingSquadApps,
     },
     {
       id: 'cronicas',
@@ -421,6 +437,10 @@ const ConcilioAdmin: React.FC = () => {
         )}
 
         {activeTab === 'operativo' && <ConcilioOperativoTab />}
+
+        {activeTab === 'equipos' && (
+          <ConcilioEquiposTab onPendingApplicationsChange={setPendingSquadApps} />
+        )}
 
         {activeTab === 'cronicas' && (
           <ConcilioCronicasTab onDirtyChange={handleCronicasDirtyChange} />

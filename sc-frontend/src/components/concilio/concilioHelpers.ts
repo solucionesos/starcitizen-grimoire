@@ -21,11 +21,12 @@ import { toAbyssalYear } from '../../utils/abyssalDate';
 export const DIALOG_FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export type ConcilioTab = 'personal' | 'operativo' | 'cronicas' | 'actas';
+export type ConcilioTab = 'personal' | 'operativo' | 'equipos' | 'cronicas' | 'actas';
 
 export const VALID_CONCILIO_TABS: readonly ConcilioTab[] = [
   'personal',
   'operativo',
+  'equipos',
   'cronicas',
   'actas',
 ] as const;
@@ -199,6 +200,10 @@ export const AUDIT_ACTION_META: Record<
   OBJECTIVE_DELETED: { label: 'Designio Eliminado', tone: 'crimson' },
   POLL_CLOSED: { label: 'Cónclave Sellado', tone: 'conclave' },
   POLL_DELETED: { label: 'Cónclave Eliminado', tone: 'crimson' },
+  SQUAD_CREATED: { label: 'Actividad / Equipo Publicado', tone: 'gold' },
+  SQUAD_UPDATED: { label: 'Actividad / Equipo Actualizado', tone: 'rsi' },
+  SQUAD_DELETED: { label: 'Actividad / Equipo Eliminado', tone: 'crimson' },
+  SQUAD_APPLICATION_REVIEWED: { label: 'Postulación Revisada', tone: 'ok' },
 };
 
 // --- 3-Tier RBAC Guards (Mirroring backend assertCouncilAuthority) ---

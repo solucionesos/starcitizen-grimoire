@@ -599,3 +599,82 @@ export interface CouncilAuditLogsResponse {
   logs: CouncilAuditLog[];
   total?: number;
 }
+
+// --- Squads / Activities / Teams (Convocatorias del Concilio) ---
+
+export type SquadKind = 'actividad' | 'grupo' | 'equipo';
+export type SquadStatus = 'abierta' | 'completa' | 'en_curso' | 'cerrada';
+export type SquadApplicationStatus = 'pendiente' | 'aceptada' | 'rechazada';
+
+export interface SquadApplication {
+  id: string;
+  squad_id: string;
+  user_id: string;
+  display_name: string;
+  rsi_handle?: string | null;
+  cargo?: string;
+  rank: RankInfo;
+  avatar_url?: string | null;
+  discord_avatar?: string | null;
+  role_requested: string;
+  member_ship_id?: string | null;
+  ship_brought?: string | null;
+  note?: string | null;
+  status: SquadApplicationStatus;
+  reviewed_by?: string | null;
+  reviewed_by_name?: string | null;
+  reviewed_at?: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface SquadActivity {
+  id: string;
+  title: string;
+  kind: SquadKind;
+  description: string;
+  location?: string | null;
+  scheduled_date?: string | null;
+  max_members: number;
+  roles_needed: string[];
+  status: SquadStatus;
+  creator_id: string;
+  creator_name: string;
+  creator_cargo?: string;
+  created_at: string;
+  updated_at?: string;
+  accepted_count: number;
+  pending_count: number;
+  total_applications: number;
+  accepted_members: SquadApplication[];
+  my_application: SquadApplication | null;
+  applications?: SquadApplication[];
+}
+
+export interface CreateSquadPayload {
+  title: string;
+  kind: SquadKind;
+  description: string;
+  location?: string | null;
+  scheduled_date?: string | null;
+  max_members?: number;
+  roles_needed?: string[];
+}
+
+export interface UpdateSquadPayload {
+  title?: string;
+  kind?: SquadKind;
+  description?: string;
+  location?: string | null;
+  scheduled_date?: string | null;
+  max_members?: number;
+  roles_needed?: string[];
+  status?: SquadStatus;
+}
+
+export interface ApplySquadPayload {
+  role_requested: string;
+  member_ship_id?: string | null;
+  ship_brought?: string | null;
+  note?: string | null;
+}

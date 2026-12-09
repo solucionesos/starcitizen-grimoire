@@ -186,6 +186,47 @@ export function initDatabase() {
       featured_in_home INTEGER DEFAULT 1,
       FOREIGN KEY (poll_id) REFERENCES polls(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS squad_activities (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'actividad', -- 'actividad' | 'grupo' | 'equipo'
+      description TEXT NOT NULL,
+      location TEXT,
+      scheduled_date DATETIME,
+      max_members INTEGER NOT NULL DEFAULT 8,
+      roles_needed TEXT NOT NULL DEFAULT '[]', -- JSON array of role strings
+      status TEXT NOT NULL DEFAULT 'abierta',  -- 'abierta' | 'completa' | 'en_curso' | 'cerrada'
+      creator_id TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (creator_id) REFERENCES users(id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_squad_activities_status ON squad_activities(status);
+    CREATE INDEX IF NOT EXISTS idx_squad_activities_created_at ON squad_activities(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS squad_applications (
+      id TEXT PRIMARY KEY,
+      squad_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      role_requested TEXT NOT NULL DEFAULT 'Operativo',
+      member_ship_id TEXT,
+      ship_brought TEXT,
+      note TEXT,
+      status TEXT NOT NULL DEFAULT 'pendiente', -- 'pendiente' | 'aceptada' | 'rechazada'
+      reviewed_by TEXT,
+      reviewed_at DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(squad_id, user_id),
+      FOREIGN KEY (squad_id) REFERENCES squad_activities(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (member_ship_id) REFERENCES member_ships(id) ON DELETE SET NULL,
+      FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_squad_applications_squad_id ON squad_applications(squad_id);
+    CREATE INDEX IF NOT EXISTS idx_squad_applications_user_id ON squad_applications(user_id);
+    CREATE INDEX IF NOT EXISTS idx_squad_applications_status ON squad_applications(status);
   `);
 
   // Idempotent column migrations for existing SQLite databases

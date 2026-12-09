@@ -25,6 +25,7 @@ import { createProfileRouters } from './routes/profileRoutes.js';
 import { objectiveRouter } from './routes/objectiveRoutes.js';
 import { crusadeRouter } from './routes/crusadeRoutes.js';
 import { conclaveRouter } from './routes/conclaveRoutes.js';
+import { squadRouter } from './routes/squadRoutes.js';
 import { verifySyncToken } from './auth/syncToken.js';
 import { resolveChronicleActors } from './auth/characterAvatars.js';
 
@@ -64,6 +65,7 @@ app.use('/api/profile', profileRouter);
 app.use('/api/council', createCouncilRouter(repository));
 app.use('/api/objectives', objectiveRouter);
 app.use('/api/crusades', crusadeRouter);
+app.use('/api/squads', squadRouter);
 app.use('/api/polls', conclaveRouter);
 app.use('/api/verdicts', conclaveRouter);
 

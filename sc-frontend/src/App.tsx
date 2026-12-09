@@ -59,6 +59,7 @@ interface NavGroupItem {
 const ORDEN_ITEMS: readonly NavGroupItem[] = [
   { to: '/hermandad', term: TERMINOLOGY.hermandad },
   { to: '/edictos', term: TERMINOLOGY.edictos },
+  { to: '/edictos?tab=equipos', term: TERMINOLOGY.escuadras },
   { to: '/conclave', term: TERMINOLOGY.conclave },
   { to: '/divinitatus', term: TERMINOLOGY.divinitatus },
 ];
