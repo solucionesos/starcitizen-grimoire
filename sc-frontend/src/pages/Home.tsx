@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   ChevronRight,
   Compass,
+  Download,
   Flame,
   Library,
+  Monitor,
   Radio,
   Scale,
   ScrollText,
@@ -506,6 +508,69 @@ const Home: React.FC = () => {
           );
         })}
       </div>
+
+      {/* ── Ancalagon Overlay Download Banner ── */}
+      <motion.section
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.55, duration: 0.6 }}
+        className="surface-monolith"
+        style={{
+          marginTop: '2.5rem',
+          padding: '1.75rem 2rem',
+          borderTop: '3px solid var(--secondary)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '1.5rem',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ flex: '1 1 360px', minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.55rem' }}>
+            <Monitor size={20} aria-hidden="true" style={{ color: 'var(--secondary)' }} />
+            <DualLabel
+              sacred="ANCALAGON OVERLAY"
+              tactical="HUD Táctico No Invasivo para Star Citizen (Windows x64)"
+              size="md"
+              sacredColor="var(--secondary)"
+            />
+          </div>
+          <p style={{ margin: '0 0 0.65rem', color: 'var(--accent-silver)', fontSize: '0.92rem', lineHeight: 1.65 }}>
+            Lleva el <strong>Star Grimoire</strong> directamente a tu cabina sin obstruir el combate:
+            <strong> Telemetría gRPC en vivo</strong>, <strong>Voces de Cabina</strong> en español (Masculina y Femenina),
+            buscador offline del Códice, <strong>Altar de Forja</strong> sincronizado y reloj de <strong>Bóvedas PYAM</strong>.
+          </p>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            Atajos en vuelo: <strong style={{ color: 'var(--secondary)' }}>Alt+1</strong> Dock ·{' '}
+            <strong style={{ color: 'var(--secondary)' }}>Alt+0 / Esc</strong> Modo Fantasma ·{' '}
+            <strong style={{ color: 'var(--secondary)' }}>Alt+M</strong> Silenciar voces
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.55rem' }}>
+          <a
+            href="https://github.com/solucionesos/ancalagonsc-overlay/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.55rem',
+              textDecoration: 'none',
+              padding: '0.75rem 1.35rem',
+              fontSize: '0.84rem',
+            }}
+          >
+            <Download size={16} aria-hidden="true" />
+            <span>DESCARGAR OVERLAY (WINDOWS)</span>
+          </a>
+          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            Ejecuta Star Citizen en Ventana sin Bordes (Borderless)
+          </span>
+        </div>
+      </motion.section>
 
       {/* ── Footer seal ── */}
       <motion.div
