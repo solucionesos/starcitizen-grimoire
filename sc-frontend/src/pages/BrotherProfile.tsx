@@ -866,6 +866,37 @@ export const BrotherProfile: React.FC = () => {
 
           <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
             {isApproved && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  const tok = localStorage.getItem('ancalagon_token');
+                  if (!tok) {
+                    showToast('No se encontró un token activo en esta sesión.', 'error');
+                    return;
+                  }
+                  void navigator.clipboard.writeText(tok).then(
+                    () =>
+                      showToast(
+                        'Token copiado. Pégalo en Ancalagon Overlay → Sistema para sincronizar tu Altar.',
+                        'success',
+                      ),
+                    () => showToast('No se pudo copiar al portapapeles.', 'error'),
+                  );
+                }}
+                style={{
+                  padding: '0.45rem 0.85rem',
+                  fontSize: '0.76rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                }}
+              >
+                <ExternalLink size={14} aria-hidden="true" />
+                <span>Copiar Token Overlay</span>
+              </button>
+            )}
+            {isApproved && (
               <Link
                 to={`/hermano/${encodeURIComponent(user.rsi_handle || user.display_name || user.id)}`}
                 className="btn-secondary"
