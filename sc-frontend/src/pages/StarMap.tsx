@@ -266,6 +266,47 @@ const DetailPanel: React.FC<{
   onClose: () => void;
 }> = ({ selected, systemName, resources, onClose }) => {
   const navigate = useNavigate();
+  const [overlayRoom, setOverlayRoom] = useState('OBLIVION-ALPHA');
+  const [overlayLat, setOverlayLat] = useState('0');
+  const [overlayLon, setOverlayLon] = useState('0');
+  const [sendingOverlay, setSendingOverlay] = useState(false);
+  const [overlaySentMsg, setOverlaySentMsg] = useState<string | null>(null);
+
+  const handleSendToOverlay = async (bodyName: string) => {
+    setSendingOverlay(true);
+    setOverlaySentMsg(null);
+    try {
+      const cleanBody = bodyName.split('(')[0].trim();
+      const res = await fetch('/api/party/waypoint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          room: overlayRoom.trim().toUpperCase() || 'OBLIVION-ALPHA',
+          waypoint: {
+            label: cleanBody,
+            system: systemName.toUpperCase(),
+            body_name: cleanBody,
+            lat_deg: Number(overlayLat) || 0,
+            lon_deg: Number(overlayLon) || 0,
+            alt_m: 0,
+            scar: 'NEXO',
+            kind: 'rally',
+            created_by: 'Nexo Estelar',
+            source: 'web',
+          },
+        }),
+      });
+      if (res.ok) {
+        setOverlaySentMsg(`Enviado a sala ${overlayRoom.trim().toUpperCase() || 'OBLIVION-ALPHA'}`);
+      } else {
+        setOverlaySentMsg('No se pudo enviar al Overlay');
+      }
+    } catch {
+      setOverlaySentMsg('Error de red al enviar');
+    } finally {
+      setSendingOverlay(false);
+    }
+  };
 
   useEffect(() => {
     if (!selected) return;
@@ -563,6 +604,95 @@ const DetailPanel: React.FC<{
             </button>
           </div>
         )}
+
+        {/* Sprint 3: Enviar Waypoint al Ancalagon Overlay (Escuadra en vivo) */}
+        <div
+          style={{
+            marginTop: '1rem',
+            padding: '0.75rem',
+            background: 'rgba(196, 30, 58, 0.08)',
+            border: '1px solid rgba(212, 175, 55, 0.35)',
+            borderRadius: '3px',
+          }}
+        >
+          <p
+            style={{
+              margin: '0 0 0.5rem',
+              fontSize: '0.58rem',
+              letterSpacing: '2.5px',
+              color: 'var(--secondary)',
+              fontFamily: 'var(--cinzel-font)',
+            }}
+          >
+            DESPACHAR AL ANCALAGON OVERLAY
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 0.8fr 0.8fr', gap: '0.35rem', marginBottom: '0.45rem' }}>
+            <input
+              type="text"
+              value={overlayRoom}
+              onChange={(e) => setOverlayRoom(e.target.value.toUpperCase())}
+              placeholder="Sala (OBLIVION-ALPHA)"
+              style={{
+                background: 'rgba(10,3,3,0.9)',
+                border: '1px solid rgba(212,175,55,0.3)',
+                color: '#f3e5ab',
+                padding: '0.35rem 0.45rem',
+                fontSize: '0.72rem',
+              }}
+            />
+            <input
+              type="number"
+              step="0.1"
+              value={overlayLat}
+              onChange={(e) => setOverlayLat(e.target.value)}
+              placeholder="Lat°"
+              style={{
+                background: 'rgba(10,3,3,0.9)',
+                border: '1px solid rgba(212,175,55,0.3)',
+                color: '#f3e5ab',
+                padding: '0.35rem 0.45rem',
+                fontSize: '0.72rem',
+              }}
+            />
+            <input
+              type="number"
+              step="0.1"
+              value={overlayLon}
+              onChange={(e) => setOverlayLon(e.target.value)}
+              placeholder="Lon°"
+              style={{
+                background: 'rgba(10,3,3,0.9)',
+                border: '1px solid rgba(212,175,55,0.3)',
+                color: '#f3e5ab',
+                padding: '0.35rem 0.45rem',
+                fontSize: '0.72rem',
+              }}
+            />
+          </div>
+          <button
+            type="button"
+            disabled={sendingOverlay}
+            onClick={() => void handleSendToOverlay(item.name)}
+            style={{
+              width: '100%',
+              padding: '0.55rem',
+              background: 'rgba(196, 30, 58, 0.25)',
+              border: '1px solid rgba(196, 30, 58, 0.65)',
+              color: '#f3e5ab',
+              fontFamily: 'var(--cinzel-font)',
+              letterSpacing: '1.5px',
+              fontSize: '0.7rem',
+              cursor: 'pointer',
+            }}
+          >
+            {sendingOverlay ? 'ENVIANDO…' : `ENVIAR WAYPOINT (${item.name}) A ESCUADRA`}
+          </button>
+          {overlaySentMsg && (
+            <p style={{ margin: '0.4rem 0 0', fontSize: '0.7rem', color: 'var(--secondary)' }}>
+              {overlaySentMsg}
+            </p>
+          )}
+        </div>
       </motion.div>
     </AnimatePresence>
   );
