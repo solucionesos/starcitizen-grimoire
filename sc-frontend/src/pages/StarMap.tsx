@@ -269,19 +269,41 @@ function svgActivateKeyDown(handler: () => void) {
   };
 }
 
+interface SquadWaypointWeb {
+  id: string;
+  label: string;
+  system: string;
+  body_name: string;
+  lat_deg: number;
+  lon_deg: number;
+  alt_m: number;
+  scar: string;
+  om_km?: number | null;
+  kind: 'rally' | 'extraction' | 'mining' | 'target';
+  created_by: string;
+  source: 'overlay' | 'web';
+  created_at: number;
+}
+
 // ─── DETAIL PANEL COMPONENT ───────────────────────────────────────────────────
 const DetailPanel: React.FC<{
   selected: { planet: Planet; child?: SubLocation } | null;
   systemName: string;
   resources: Resource[];
+  defaultRoom: string;
+  onRoomChange: (room: string) => void;
   onClose: () => void;
-}> = ({ selected, systemName, resources, onClose }) => {
+}> = ({ selected, systemName, resources, defaultRoom, onRoomChange, onClose }) => {
   const navigate = useNavigate();
-  const [overlayRoom, setOverlayRoom] = useState('OBLIVION-ALPHA');
+  const [overlayRoom, setOverlayRoom] = useState(defaultRoom || 'OBLIVION-ALPHA');
   const [overlayLat, setOverlayLat] = useState('0');
   const [overlayLon, setOverlayLon] = useState('0');
   const [sendingOverlay, setSendingOverlay] = useState(false);
   const [overlaySentMsg, setOverlaySentMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setOverlayRoom(defaultRoom || 'OBLIVION-ALPHA');
+  }, [defaultRoom]);
 
   const handleSendToOverlay = async (bodyName: string) => {
     setSendingOverlay(true);
@@ -746,7 +768,11 @@ const DetailPanel: React.FC<{
             <input
               type="text"
               value={overlayRoom}
-              onChange={(e) => setOverlayRoom(e.target.value.toUpperCase())}
+              onChange={(e) => {
+                const v = e.target.value.toUpperCase();
+                setOverlayRoom(v);
+                onRoomChange(v);
+              }}
               placeholder="OBLIVION-ALPHA"
               style={{
                 width: '100%',
@@ -1963,6 +1989,108 @@ const StarMap: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchInputId = useId();
   const [resources, setResources] = useState<Resource[]>([]);
+  const [squadRoom, setSquadRoom] = useState<string>(() => {
+    try {
+      return localStorage.getItem('ancalagon_nexo_room') || 'OBLIVION-ALPHA';
+    } catch {
+      return 'OBLIVION-ALPHA';
+    }
+  });
+  const [squadWaypoints, setSquadWaypoints] = useState<SquadWaypointWeb[]>([]);
+  const [sseConnected, setSseConnected] = useState(false);
+  const [dispatchFeedback, setDispatchFeedback] = useState<string | null>(null);
+
+  const handleRoomChange = useCallback((nextRoom: string) => {
+    const clean = nextRoom.trim().toUpperCase() || 'OBLIVION-ALPHA';
+    setSquadRoom(clean);
+    try {
+      localStorage.setItem('ancalagon_nexo_room', clean);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Conexión SSE en tiempo real para recibir waypoints creados desde el juego (Overlay)
+  useEffect(() => {
+    const clean = squadRoom.trim().toUpperCase() || 'OBLIVION-ALPHA';
+    const es = new EventSource(`/api/party/stream?room=${encodeURIComponent(clean)}`);
+    es.onopen = () => setSseConnected(true);
+    es.onerror = () => setSseConnected(false);
+    es.addEventListener('waypoints', (ev) => {
+      try {
+        const data = JSON.parse((ev as MessageEvent).data) as { waypoints?: SquadWaypointWeb[] };
+        setSquadWaypoints(Array.isArray(data.waypoints) ? data.waypoints : []);
+        setSseConnected(true);
+      } catch {
+        // ignore
+      }
+    });
+    return () => {
+      es.close();
+      setSseConnected(false);
+    };
+  }, [squadRoom]);
+
+  const handleFocusWaypoint = useCallback(
+    (wp: SquadWaypointWeb) => {
+      const sysId = (wp.system || 'STANTON').toUpperCase();
+      const targetPlanets = getPlanetsForSystem(sysId);
+      const bodyLow = wp.body_name.toLowerCase();
+      const matchPlanet = targetPlanets.find(
+        (p) =>
+          p.name.toLowerCase() === bodyLow ||
+          p.children.some((c) => c.name.toLowerCase() === bodyLow),
+      );
+      const matchChild = matchPlanet?.children.find((c) => c.name.toLowerCase() === bodyLow);
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('system', sysId);
+        if (matchPlanet) next.set('planet', matchPlanet.id);
+        else next.delete('planet');
+        if (matchChild) next.set('loc', matchChild.name);
+        else next.delete('loc');
+        return next;
+      });
+    },
+    [setSearchParams],
+  );
+
+  const handleResendWaypointToOverlay = useCallback(
+    async (wp: SquadWaypointWeb) => {
+      const clean = squadRoom.trim().toUpperCase() || 'OBLIVION-ALPHA';
+      try {
+        const res = await fetch('/api/party/waypoint', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            room: clean,
+            waypoint: { ...wp, source: 'web' },
+          }),
+        });
+        if (res.ok) {
+          setDispatchFeedback(`Waypoint "${wp.label}" enviado al Overlay (${clean})`);
+          window.setTimeout(() => setDispatchFeedback(null), 3000);
+        }
+      } catch {
+        // ignore
+      }
+    },
+    [squadRoom],
+  );
+
+  const handleDeleteSquadWaypoint = useCallback(
+    async (id: string) => {
+      const clean = squadRoom.trim().toUpperCase() || 'OBLIVION-ALPHA';
+      try {
+        await fetch(`/api/party/waypoint/${encodeURIComponent(id)}?room=${encodeURIComponent(clean)}`, {
+          method: 'DELETE',
+        });
+      } catch {
+        // ignore
+      }
+    },
+    [squadRoom],
+  );
   const windowWidth = useWindowWidth();
   const isMobile = windowWidth < 640;
   const isTablet = windowWidth < 1024;
@@ -2393,6 +2521,8 @@ const StarMap: React.FC = () => {
                   <DetailPanel
                     systemName={activeSistema.nombre}
                     resources={resources}
+                    defaultRoom={squadRoom}
+                    onRoomChange={handleRoomChange}
                     selected={selectedChild ? { planet: selectedPlanet, child: selectedChild } : { planet: selectedPlanet }}
                     onClose={handleClose}
                   />
@@ -2417,6 +2547,8 @@ const StarMap: React.FC = () => {
           <DetailPanel
             systemName={activeSistema.nombre}
             resources={resources}
+            defaultRoom={squadRoom}
+            onRoomChange={handleRoomChange}
             selected={selectedChild ? { planet: selectedPlanet, child: selectedChild } : { planet: selectedPlanet }}
             onClose={handleClose}
           />
@@ -2433,10 +2565,211 @@ const StarMap: React.FC = () => {
             <DetailPanel
               systemName={activeSistema.nombre}
               resources={resources}
+              defaultRoom={squadRoom}
+              onRoomChange={handleRoomChange}
               selected={selectedChild ? { planet: selectedPlanet, child: selectedChild } : { planet: selectedPlanet }}
               onClose={handleClose}
             />
           </motion.div>
+        )}
+      </motion.div>
+
+      {/* ── WAYPOINTS EN VIVO (JUEGO / OVERLAY ↔ NEXO ESTELAR) ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.45 }}
+        style={{
+          marginTop: '1rem',
+          padding: '1rem 1.15rem',
+          background: 'linear-gradient(180deg, rgba(16, 5, 6, 0.92), rgba(10, 3, 3, 0.96))',
+          border: '1px solid rgba(212, 175, 55, 0.3)',
+          borderTop: '2px solid var(--secondary)',
+          borderRadius: '4px',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.6rem',
+            marginBottom: '0.8rem',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+            <Compass size={16} style={{ color: 'var(--secondary)' }} />
+            <span
+              style={{
+                fontFamily: 'var(--cinzel-font)',
+                fontSize: '0.78rem',
+                letterSpacing: '2px',
+                color: 'var(--secondary)',
+                fontWeight: 700,
+              }}
+            >
+              WAYPOINTS DE ESCUADRA EN VIVO ({squadWaypoints.length})
+            </span>
+            <span
+              style={{
+                fontSize: '0.6rem',
+                padding: '0.12rem 0.45rem',
+                borderRadius: '999px',
+                border: `1px solid ${sseConnected ? 'rgba(16,185,129,0.5)' : 'rgba(245,158,11,0.4)'}`,
+                color: sseConnected ? '#6ee7b7' : '#fcd34d',
+                fontFamily: 'var(--cinzel-font)',
+                letterSpacing: '1px',
+              }}
+            >
+              {sseConnected ? 'EN VIVO' : 'CONECTANDO'}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontFamily: 'var(--cinzel-font)', letterSpacing: '1px' }}>
+              SALA:
+            </span>
+            <input
+              type="text"
+              value={squadRoom}
+              onChange={(e) => handleRoomChange(e.target.value)}
+              style={{
+                width: '165px',
+                background: 'rgba(10,3,3,0.9)',
+                border: '1px solid rgba(212,175,55,0.35)',
+                borderRadius: '3px',
+                color: '#f3e5ab',
+                padding: '0.28rem 0.55rem',
+                fontSize: '0.74rem',
+                letterSpacing: '1px',
+              }}
+            />
+          </div>
+        </div>
+
+        {dispatchFeedback && (
+          <div
+            style={{
+              marginBottom: '0.65rem',
+              padding: '0.45rem 0.7rem',
+              background: 'rgba(212, 175, 55, 0.12)',
+              border: '1px solid rgba(212, 175, 55, 0.4)',
+              borderRadius: '3px',
+              fontSize: '0.74rem',
+              color: 'var(--secondary)',
+            }}
+          >
+            {dispatchFeedback}
+          </div>
+        )}
+
+        {squadWaypoints.length === 0 ? (
+          <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            Sin waypoints activos en la sala <strong>{squadRoom}</strong>. Crea uno desde el juego
+            con <code>/showlocation</code> en tu <strong>Ancalagon Overlay</strong> o despacha un
+            planeta desde el mapa superior.
+          </p>
+        ) : (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(265px, 1fr))',
+              gap: '0.65rem',
+            }}
+          >
+            {squadWaypoints.map((wp) => (
+              <div
+                key={wp.id}
+                style={{
+                  padding: '0.7rem 0.8rem',
+                  background: 'rgba(255, 255, 255, 0.025)',
+                  border: `1px solid ${wp.source === 'overlay' ? 'rgba(212, 175, 55, 0.35)' : 'rgba(56, 189, 248, 0.3)'}`,
+                  borderRadius: '3px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.4rem',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
+                  <strong style={{ fontSize: '0.84rem', color: 'var(--text-main)' }}>{wp.label}</strong>
+                  <span
+                    style={{
+                      fontSize: '0.55rem',
+                      padding: '0.1rem 0.38rem',
+                      borderRadius: '2px',
+                      fontFamily: 'var(--cinzel-font)',
+                      letterSpacing: '0.8px',
+                      border: `1px solid ${wp.source === 'overlay' ? 'rgba(212,175,55,0.5)' : 'rgba(56,189,248,0.45)'}`,
+                      color: wp.source === 'overlay' ? '#d4af37' : '#38bdf8',
+                    }}
+                  >
+                    {wp.source === 'overlay' ? 'JUEGO' : 'NEXO WEB'}
+                  </span>
+                </div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                  {wp.system} · <strong style={{ color: '#f3e5ab' }}>{wp.body_name}</strong> · SCAR{' '}
+                  <strong style={{ color: 'var(--secondary)' }}>{wp.scar}</strong>
+                  <br />
+                  Lat {wp.lat_deg.toFixed(2)}° · Lon {wp.lon_deg.toFixed(2)}° · por {wp.created_by}
+                </div>
+                <div style={{ display: 'flex', gap: '0.35rem', marginTop: '0.15rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => handleFocusWaypoint(wp)}
+                    style={{
+                      flex: 1,
+                      padding: '0.36rem 0.45rem',
+                      background: 'rgba(212, 175, 55, 0.1)',
+                      border: '1px solid rgba(212, 175, 55, 0.35)',
+                      borderRadius: '2px',
+                      color: 'var(--secondary)',
+                      fontSize: '0.66rem',
+                      fontFamily: 'var(--cinzel-font)',
+                      letterSpacing: '0.8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    VER EN MAPA
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleResendWaypointToOverlay(wp)}
+                    style={{
+                      flex: 1,
+                      padding: '0.36rem 0.45rem',
+                      background: 'rgba(196, 30, 58, 0.25)',
+                      border: '1px solid rgba(196, 30, 58, 0.55)',
+                      borderRadius: '2px',
+                      color: '#f3e5ab',
+                      fontSize: '0.66rem',
+                      fontFamily: 'var(--cinzel-font)',
+                      letterSpacing: '0.8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ENVIAR A OVERLAY
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteSquadWaypoint(wp.id)}
+                    title="Eliminar waypoint"
+                    style={{
+                      padding: '0.36rem 0.5rem',
+                      background: 'transparent',
+                      border: '1px solid rgba(255, 255, 255, 0.14)',
+                      borderRadius: '2px',
+                      color: 'var(--text-muted)',
+                      fontSize: '0.68rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </motion.div>
 

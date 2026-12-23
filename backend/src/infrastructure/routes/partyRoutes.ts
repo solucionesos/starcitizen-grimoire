@@ -1,4 +1,6 @@
 import { Router, Request, Response } from 'express';
+import fs from 'fs';
+import path from 'path';
 
 export interface PartyMemberFix {
   system: string;
@@ -53,8 +55,39 @@ interface PartyRoom {
 }
 
 const STALE_MS = 30_000;
-const MAX_WAYPOINTS = 15;
+const MAX_WAYPOINTS = 25;
+const WAYPOINTS_FILE = path.join(process.cwd(), 'data', 'waypoints.json');
 const rooms = new Map<string, PartyRoom>();
+
+function loadPersistedWaypoints(): void {
+  try {
+    if (!fs.existsSync(WAYPOINTS_FILE)) return;
+    const raw = JSON.parse(fs.readFileSync(WAYPOINTS_FILE, 'utf-8')) as Record<string, SquadWaypoint[]>;
+    for (const [code, list] of Object.entries(raw || {})) {
+      if (Array.isArray(list) && list.length > 0) {
+        const room = getOrCreateRoom(code);
+        room.waypoints = list.slice(0, MAX_WAYPOINTS);
+      }
+    }
+  } catch {
+    // Ignorar si aún no existe o está corrupto
+  }
+}
+
+function savePersistedWaypoints(): void {
+  try {
+    const out: Record<string, SquadWaypoint[]> = {};
+    for (const [code, room] of rooms.entries()) {
+      if (room.waypoints.length > 0) {
+        out[code] = room.waypoints;
+      }
+    }
+    fs.mkdirSync(path.dirname(WAYPOINTS_FILE), { recursive: true });
+    fs.writeFileSync(WAYPOINTS_FILE, JSON.stringify(out, null, 2), 'utf-8');
+  } catch {
+    // No bloquear por error de disco
+  }
+}
 
 function normalizeRoomCode(raw: unknown): string {
   const clean = String(raw || '')
@@ -129,6 +162,7 @@ setInterval(() => {
 }, 10_000);
 
 export const partyRouter = Router();
+loadPersistedWaypoints();
 
 // Lista de salas activas con conteo de Hermanos
 partyRouter.get('/rooms', (_req: Request, res: Response) => {
@@ -307,6 +341,7 @@ partyRouter.post('/waypoint', (req: Request, res: Response) => {
   };
 
   room.waypoints = [wp, ...room.waypoints.filter((w) => w.id !== wp.id)].slice(0, MAX_WAYPOINTS);
+  savePersistedWaypoints();
   broadcastWaypoints(room);
   broadcastEvent(room, 'waypoint_added', { room: room.code, waypoint: wp });
 
@@ -320,6 +355,7 @@ partyRouter.delete('/waypoint/:id', (req: Request, res: Response) => {
   const room = rooms.get(code);
   if (room && wpId) {
     room.waypoints = room.waypoints.filter((w) => w.id !== wpId);
+    savePersistedWaypoints();
     broadcastWaypoints(room);
     pruneRoom(room);
   }
