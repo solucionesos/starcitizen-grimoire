@@ -862,24 +862,64 @@
       "nombre": "Nyx",
       "estrella": "NYX",
       "afiliacion": "No reclamado / People's Alliance",
-      "descripcion": "Sistema no reclamado en el borde de una nebulosa oscura. Estrella tipo F con 3 planetas y 2 cinturones de asteroides. Refugio historico de disidentes, proscritos y libre pensadores que huyen de la UEE. Territorio preferencial de la Ancalagon Oblivion Fleet. Controlado de facto por la People's Alliance of Levski.",
+      "descripcion": "Sistema no reclamado en el borde de una nebulosa oscura. Estrella tipo F con 3 planetas y 2 cinturones de asteroides. Refugio histórico de disidentes, proscritos y librepensadores fuera de la UEE. En el Ciclo 2956 la terraformación Genesis ha despertado Nyx I, atrayendo gremios y pioneros mientras la People's Alliance de Levski defiende su autonomía.",
       "color_estrella": "#C8D8E8",
       "planetas": [
         {
           "id": "nyx1",
           "nombre": "Nyx I",
-          "color": "#6B4C3B",
-          "glowColor": "rgba(107, 76, 59, 0.6)",
+          "color": "#4E7A5B",
+          "glowColor": "rgba(78, 122, 91, 0.65)",
           "orbitRadius": 100,
           "orbitAngle": 40,
           "threat": "ALTO",
-          "faction": "Sin gobierno",
-          "ciudad_lz": "",
-          "estacion_orbital": "",
-          "visual": "Cascara rocosa vacia, suelo erosionado y gris. Sin atmosfera visible.",
-          "descripcion": "Nyx I. Mundo sin nucleo (coreless world). Explotado agresivamente por Gold Horizon hasta quedar vacio de recursos geologicos. Orbita interior proxima a la estrella. Temperatura extrema durante el dia, frio letal de noche. Sin recursos de interes.",
+          "faction": "People's Alliance / Gremios Independientes",
+          "ciudad_lz": "Guild Halls (9 Sectores)",
+          "estacion_orbital": "People's Service Station Delta",
+          "visual": "Planeta recién terraformado (Genesis Tech): océanos nacientes, bosques densos, pantanos, desiertos áridos y cordilleras nevadas con tormentas dinámicas.",
+          "descripcion": "Nyx I. Antaño un mundo sin núcleo explotado por Gold Horizon y abandonado por sus toxinas atmosféricas, desde 2954 las plataformas de terraformación Genesis purgaron su manto convirtiéndolo en una frontera viva con 9 sectores y más de 1,000 ubicaciones. Alberga Salones de Gremio (Guild Halls) y depósitos minerales ligados a cada tipo de suelo. Aviso táctico: sus bases en superficie NO ofrecen repostaje, reparación ni regeneración médica (usar People's Service Station Delta o Levski).",
+          "minerales_bioma": [
+            { "mineral": "Savrilium", "rareza": "Legendario", "rs": 3200, "suelo": "Suelo Equilibrado", "frecuencia": "~47% sup." },
+            { "mineral": "Bexalite", "rareza": "Raro", "rs": 3600, "suelo": "Granito A / B", "frecuencia": "~14% / 0.2%" },
+            { "mineral": "Gold", "rareza": "Raro", "rs": 3585, "suelo": "Granito A / B", "frecuencia": "~14% / 0.2%" },
+            { "mineral": "Laranite", "rareza": "Raro", "rs": 3380, "suelo": "Suelo Semi-Árido", "frecuencia": "~18% sup." },
+            { "mineral": "Agricium", "rareza": "Raro", "rs": 3440, "suelo": "Suelo Semi-Árido", "frecuencia": "~18% sup." },
+            { "mineral": "Torite", "rareza": "Poco común", "rs": 3900, "suelo": "Granito A", "frecuencia": "~14% sup." },
+            { "mineral": "Hephaestanite", "rareza": "Poco común", "rs": 3470, "suelo": "Granito A", "frecuencia": "~14% sup." },
+            { "mineral": "Titanium", "rareza": "Común", "rs": 3530, "suelo": "Suelo Semi-Árido", "frecuencia": "~18% sup." },
+            { "mineral": "Aslarite", "rareza": "Común", "rs": 0, "suelo": "Caliza B (Limestone)", "frecuencia": "~85% rocoso" },
+            { "mineral": "Copper & Aluminum", "rareza": "Común", "rs": 3650, "suelo": "Suelo Árido", "frecuencia": "~13% sup." },
+            { "mineral": "Tin", "rareza": "Común", "rs": 3680, "suelo": "Suelo Equilibrado", "frecuencia": "~47% sup." },
+            { "mineral": "Quartz", "rareza": "Común", "rs": 3590, "suelo": "Granito B", "frecuencia": "~0.2% bolsa" }
+          ],
           "lunas": [],
-          "estaciones": [],
+          "estaciones": [
+            {
+              "nombre": "Guild Halls (Salones de Gremio)",
+              "tipo": "city",
+              "threat": "MEDIO",
+              "faction": "United Resource Workers / Covalex",
+              "descripcion": "Torres de arquitectura verde identificables desde el aire en los principales centros de Nyx I. Albergan tableros físicos de contratos regionales (Starchitect), gremios de mantenimiento, transporte y carga con elevadores de mercancía.",
+              "servicios": [
+                "Tablero de Gremios",
+                "Contratos Starchitect",
+                "Elevadores de Carga",
+                "Comercio Local"
+              ]
+            },
+            {
+              "nombre": "Puestos Fronterizos & Reactores",
+              "tipo": "station",
+              "threat": "ALTO",
+              "faction": "Independientes / Forajidos",
+              "descripcion": "Más de 1,000 enclaves, estaciones de reactivación y puestos remotos distribuidos en los 9 sectores de Nyx I. Sin armisticio ni servicios médicos: se recomienda aproximación con baja firma EM.",
+              "servicios": [
+                "Mantenimiento",
+                "Extracción",
+                "Elevadores de Carga"
+              ]
+            }
+          ],
           "lagrange": []
         },
         {

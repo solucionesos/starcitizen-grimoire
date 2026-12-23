@@ -38,6 +38,14 @@ interface SubLocation {
   orbitIndex?: number;
 }
 
+interface BiomeMineral {
+  mineral: string;
+  rareza: string;
+  rs?: number;
+  suelo: string;
+  frecuencia: string;
+}
+
 interface Planet {
   id: string;
   name: string;
@@ -51,6 +59,7 @@ interface Planet {
   children: SubLocation[];
   orbitRadius: number;
   orbitAngle: number;
+  biomeMinerals?: BiomeMineral[];
 }
 
 interface StarSystem {
@@ -95,6 +104,7 @@ interface RawPlanetJson {
   estaciones?: RawSubLocationJson[];
   lagrange?: string[];
   hijos?: RawSubLocationJson[];
+  minerales_bioma?: BiomeMineral[];
 }
 
 interface RawSystemJson {
@@ -162,6 +172,7 @@ function mapPlanet(p: RawPlanetJson): Planet {
     orbitRadius: p.orbitRadius,
     orbitAngle: p.orbitAngle,
     children: [...lunas, ...estaciones, ...lagrange, ...ciudades],
+    biomeMinerals: p.minerales_bioma ?? [],
   };
 }
 
@@ -359,6 +370,8 @@ const DetailPanel: React.FC<{
           border: `1px solid ${selected.planet.color}50`,
           borderLeft: `3px solid ${selected.planet.color}`,
           borderRadius: '4px',
+          overflowX: 'hidden',
+          boxSizing: 'border-box',
           padding: '1.5rem',
           overflowY: 'auto',
           overscrollBehavior: 'contain',
@@ -605,90 +618,262 @@ const DetailPanel: React.FC<{
           </div>
         )}
 
+        {/* Geología y Frecuencia de Minerales por Bioma (Alpha 5.0 Genesis) */}
+        {!selected.child && selected.planet.biomeMinerals && selected.planet.biomeMinerals.length > 0 && (
+          <div style={{ marginBottom: '1rem' }}>
+            <p
+              style={{
+                margin: '0 0 0.5rem',
+                fontSize: '0.55rem',
+                letterSpacing: '3px',
+                color: 'var(--secondary)',
+                fontFamily: 'var(--cinzel-font)',
+              }}
+            >
+              GEOLOGÍA Y FRECUENCIA DE OFRENDAS (GENESIS 5.0)
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
+              {selected.planet.biomeMinerals.map((m) => {
+                const isLeg = m.rareza.toLowerCase().includes('legend');
+                const isRare = m.rareza.toLowerCase() === 'raro';
+                const badgeColor = isLeg
+                  ? '#d4af37'
+                  : isRare
+                    ? '#f87171'
+                    : m.rareza.toLowerCase().includes('poco')
+                      ? '#38bdf8'
+                      : '#a18a8a';
+                return (
+                  <div
+                    key={m.mineral}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.5rem',
+                      padding: '0.42rem 0.6rem',
+                      background: 'rgba(255,255,255,0.025)',
+                      border: `1px solid ${isLeg ? 'rgba(212,175,55,0.38)' : 'rgba(255,255,255,0.07)'}`,
+                      borderRadius: '3px',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                          {m.mineral}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: '0.56rem',
+                            letterSpacing: '0.8px',
+                            padding: '0.08rem 0.35rem',
+                            borderRadius: '2px',
+                            border: `1px solid ${badgeColor}66`,
+                            color: badgeColor,
+                            fontFamily: 'var(--cinzel-font)',
+                            textTransform: 'uppercase',
+                          }}
+                        >
+                          {m.rareza}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '0.12rem' }}>
+                        {m.suelo}
+                        {m.rs ? ` · RS ${m.rs}` : ''}
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        color: 'var(--secondary)',
+                        whiteSpace: 'nowrap',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {m.frecuencia}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Sprint 3: Enviar Waypoint al Ancalagon Overlay (Escuadra en vivo) */}
         <div
           style={{
             marginTop: '1rem',
-            padding: '0.75rem',
-            background: 'rgba(196, 30, 58, 0.08)',
+            padding: '0.85rem',
+            background: 'linear-gradient(180deg, rgba(196, 30, 58, 0.1) 0%, rgba(10, 3, 3, 0.75) 100%)',
             border: '1px solid rgba(212, 175, 55, 0.35)',
-            borderRadius: '3px',
+            borderTop: '2px solid var(--secondary)',
+            borderRadius: '4px',
+            boxSizing: 'border-box',
+            width: '100%',
+            overflow: 'hidden',
           }}
         >
           <p
             style={{
-              margin: '0 0 0.5rem',
-              fontSize: '0.58rem',
-              letterSpacing: '2.5px',
+              margin: '0 0 0.65rem',
+              fontSize: '0.6rem',
+              letterSpacing: '2.2px',
               color: 'var(--secondary)',
               fontFamily: 'var(--cinzel-font)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
             }}
           >
-            DESPACHAR AL ANCALAGON OVERLAY
+            <Compass size={13} aria-hidden="true" />
+            <span>DESPACHAR AL ANCALAGON OVERLAY</span>
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 0.8fr 0.8fr', gap: '0.35rem', marginBottom: '0.45rem' }}>
+
+          <div style={{ marginBottom: '0.55rem' }}>
+            <label
+              style={{
+                display: 'block',
+                fontSize: '0.58rem',
+                letterSpacing: '1.5px',
+                color: 'var(--text-muted)',
+                fontFamily: 'var(--cinzel-font)',
+                marginBottom: '0.25rem',
+              }}
+            >
+              SALA DE ESCUADRA
+            </label>
             <input
               type="text"
               value={overlayRoom}
               onChange={(e) => setOverlayRoom(e.target.value.toUpperCase())}
-              placeholder="Sala (OBLIVION-ALPHA)"
+              placeholder="OBLIVION-ALPHA"
               style={{
-                background: 'rgba(10,3,3,0.9)',
-                border: '1px solid rgba(212,175,55,0.3)',
+                width: '100%',
+                boxSizing: 'border-box',
+                background: 'rgba(10, 3, 3, 0.92)',
+                border: '1px solid rgba(212, 175, 55, 0.32)',
+                borderRadius: '3px',
                 color: '#f3e5ab',
-                padding: '0.35rem 0.45rem',
-                fontSize: '0.72rem',
-              }}
-            />
-            <input
-              type="number"
-              step="0.1"
-              value={overlayLat}
-              onChange={(e) => setOverlayLat(e.target.value)}
-              placeholder="Lat°"
-              style={{
-                background: 'rgba(10,3,3,0.9)',
-                border: '1px solid rgba(212,175,55,0.3)',
-                color: '#f3e5ab',
-                padding: '0.35rem 0.45rem',
-                fontSize: '0.72rem',
-              }}
-            />
-            <input
-              type="number"
-              step="0.1"
-              value={overlayLon}
-              onChange={(e) => setOverlayLon(e.target.value)}
-              placeholder="Lon°"
-              style={{
-                background: 'rgba(10,3,3,0.9)',
-                border: '1px solid rgba(212,175,55,0.3)',
-                color: '#f3e5ab',
-                padding: '0.35rem 0.45rem',
-                fontSize: '0.72rem',
+                padding: '0.42rem 0.6rem',
+                fontSize: '0.76rem',
+                letterSpacing: '0.8px',
+                outline: 'none',
               }}
             />
           </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+              gap: '0.5rem',
+              marginBottom: '0.65rem',
+            }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '0.56rem',
+                  letterSpacing: '1.4px',
+                  color: 'var(--text-muted)',
+                  fontFamily: 'var(--cinzel-font)',
+                  marginBottom: '0.22rem',
+                }}
+              >
+                LATITUD (°)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={overlayLat}
+                onChange={(e) => setOverlayLat(e.target.value)}
+                placeholder="0.0"
+                style={{
+                  width: '100%',
+                  minWidth: 0,
+                  boxSizing: 'border-box',
+                  background: 'rgba(10, 3, 3, 0.92)',
+                  border: '1px solid rgba(212, 175, 55, 0.28)',
+                  borderRadius: '3px',
+                  color: '#f3e5ab',
+                  padding: '0.4rem 0.55rem',
+                  fontSize: '0.76rem',
+                  outline: 'none',
+                }}
+              />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '0.56rem',
+                  letterSpacing: '1.4px',
+                  color: 'var(--text-muted)',
+                  fontFamily: 'var(--cinzel-font)',
+                  marginBottom: '0.22rem',
+                }}
+              >
+                LONGITUD (°)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                value={overlayLon}
+                onChange={(e) => setOverlayLon(e.target.value)}
+                placeholder="0.0"
+                style={{
+                  width: '100%',
+                  minWidth: 0,
+                  boxSizing: 'border-box',
+                  background: 'rgba(10, 3, 3, 0.92)',
+                  border: '1px solid rgba(212, 175, 55, 0.28)',
+                  borderRadius: '3px',
+                  color: '#f3e5ab',
+                  padding: '0.4rem 0.55rem',
+                  fontSize: '0.76rem',
+                  outline: 'none',
+                }}
+              />
+            </div>
+          </div>
+
           <button
             type="button"
             disabled={sendingOverlay}
             onClick={() => void handleSendToOverlay(item.name)}
             style={{
               width: '100%',
-              padding: '0.55rem',
-              background: 'rgba(196, 30, 58, 0.25)',
-              border: '1px solid rgba(196, 30, 58, 0.65)',
+              boxSizing: 'border-box',
+              padding: '0.62rem 0.75rem',
+              background: 'linear-gradient(90deg, rgba(196, 30, 58, 0.35), rgba(140, 18, 38, 0.45))',
+              border: '1px solid rgba(212, 175, 55, 0.5)',
+              borderRadius: '3px',
               color: '#f3e5ab',
               fontFamily: 'var(--cinzel-font)',
-              letterSpacing: '1.5px',
+              letterSpacing: '1.4px',
               fontSize: '0.7rem',
+              fontWeight: 700,
               cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.45rem',
             }}
           >
-            {sendingOverlay ? 'ENVIANDO…' : `ENVIAR WAYPOINT (${item.name}) A ESCUADRA`}
+            <Compass size={13} aria-hidden="true" />
+            <span>{sendingOverlay ? 'ENVIANDO…' : `ENVIAR WAYPOINT (${item.name})`}</span>
           </button>
           {overlaySentMsg && (
-            <p style={{ margin: '0.4rem 0 0', fontSize: '0.7rem', color: 'var(--secondary)' }}>
+            <p
+              style={{
+                margin: '0.45rem 0 0',
+                fontSize: '0.7rem',
+                color: 'var(--secondary)',
+                textAlign: 'center',
+              }}
+            >
               {overlaySentMsg}
             </p>
           )}
