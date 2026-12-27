@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, Plus, Minus, PackageOpen, Target, Search } from 'lucide-react';
 import DualLabel from '../components/DualLabel';
 import SealConfirmModal from '../components/SealConfirmModal';
+import { RefineryOrdersPanel } from '../components/RefineryOrdersPanel';
 import { TERMINOLOGY } from '../constants/terminology';
 
 const Altar: React.FC = () => {
@@ -304,6 +305,8 @@ const Altar: React.FC = () => {
           </motion.div>
         </div>
       )}
+
+      <RefineryOrdersPanel neededMaterials={materialKeys.map((k) => materials[k].label)} />
 
       <SealConfirmModal
         isOpen={confirmPurgeOpen}

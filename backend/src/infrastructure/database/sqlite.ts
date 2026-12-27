@@ -89,6 +89,24 @@ export function initDatabase() {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS refinery_jobs (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT NOT NULL DEFAULT 'guest',
+      owner_name TEXT NOT NULL DEFAULT 'Hermano del Vacío',
+      station TEXT NOT NULL,
+      mineral TEXT NOT NULL,
+      scu REAL NOT NULL DEFAULT 0,
+      method TEXT NOT NULL DEFAULT 'Dinyx Solventation',
+      duration_mins INTEGER NOT NULL DEFAULT 60,
+      started_at INTEGER NOT NULL,
+      finishes_at INTEGER NOT NULL,
+      is_fleet_offering INTEGER NOT NULL DEFAULT 0,
+      collected INTEGER NOT NULL DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_refinery_owner ON refinery_jobs(owner_id);
+    CREATE INDEX IF NOT EXISTS idx_refinery_fleet ON refinery_jobs(is_fleet_offering, collected);
+
     CREATE TABLE IF NOT EXISTS objectives (
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,

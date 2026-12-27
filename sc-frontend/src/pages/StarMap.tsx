@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { getResources } from '../api/client';
 import DualLabel from '../components/DualLabel';
+import { ShardThreatsPanel } from '../components/ShardThreatsPanel';
 import { TERMINOLOGY } from '../constants/terminology';
 import STARMAP_JSON from '../data/starmap.json';
 import type { Resource } from '../types';
@@ -2772,6 +2773,8 @@ const StarMap: React.FC = () => {
           </div>
         )}
       </motion.div>
+
+      <ShardThreatsPanel activeSystem={activeSistema.nombre} />
 
       {/* ── STATS BAR (Dynamic per selected system) ── */}
       <motion.div
