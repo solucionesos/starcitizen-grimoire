@@ -397,10 +397,10 @@ const DetailPanel: React.FC<{
           borderRadius: '4px',
           overflowX: 'hidden',
           boxSizing: 'border-box',
-          padding: '1.5rem',
+          padding: '1.25rem',
           overflowY: 'auto',
           overscrollBehavior: 'contain',
-          maxHeight: '80vh',
+          maxHeight: '100%',
           backdropFilter: 'blur(20px)',
           boxShadow: `0 0 40px ${selected.planet.glowColor ?? 'rgba(196,30,58,0.2)'}`,
         }}
@@ -573,157 +573,202 @@ const DetailPanel: React.FC<{
           </div>
         )}
 
-        {/* Ofrendas (Resources) */}
-        {matchingResources.length > 0 && (
-          <div style={{ marginBottom: '1rem' }}>
-            <p style={{ margin: '0 0 0.5rem', fontSize: '0.55rem', letterSpacing: '3px', color: 'var(--text-muted)', fontFamily: 'var(--cinzel-font)' }}>
-              OFRENDAS CONFIRMADAS
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-              {matchingResources.map((res) => (
-                <Link
-                  key={res.id}
-                  to={`/recurso/${res.id}`}
-                  state={{ breadcrumbLabel: `OFRENDA: ${res.name}` }}
-                  style={{
-                    padding: '0.3rem 0.6rem',
-                    background: 'rgba(212, 175, 55, 0.05)',
-                    border: '1px solid rgba(212, 175, 55, 0.3)',
-                    color: 'var(--secondary)',
-                    borderRadius: '2px',
-                    fontSize: '0.7rem',
-                    textDecoration: 'none',
-                    fontFamily: 'var(--cinzel-font)',
-                    letterSpacing: '1px',
-                    cursor: 'pointer',
-                    transition: 'background-color 0.2s ease, border-color 0.2s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(212, 175, 55, 0.15)';
-                    e.currentTarget.style.borderColor = 'var(--secondary)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(212, 175, 55, 0.05)';
-                    e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
-                  }}
-                >
-                  {res.name}
-                </Link>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                navigate(
-                  `/codice/ofrendas?system=${encodeURIComponent(systemName)}&body=${encodeURIComponent(`${searchBodyStr} (${itemType})`)}`,
-                )
-              }
-              style={{
-                width: '100%',
-                padding: '0.8rem',
-                background: 'linear-gradient(90deg, rgba(212, 175, 55, 0.12), rgba(212, 175, 55, 0.05))',
-                border: '1px solid rgba(212, 175, 55, 0.4)',
-                color: 'var(--secondary)',
-                fontFamily: 'var(--cinzel-font)',
-                letterSpacing: '2px',
-                fontSize: '0.75rem',
-                cursor: 'pointer',
-                transition: 'border-color 0.2s ease, background-color 0.2s ease',
-                marginTop: '0.8rem',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'var(--secondary)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.4)';
-              }}
-            >
-              BUSCAR TODAS LAS OFRENDAS
-            </button>
-          </div>
-        )}
+        {/* Geología y Ofrendas Confirmadas (unificado con formato Geología) */}
+        {(() => {
+          const normKey = (s: string) =>
+            s
+              .toLowerCase()
+              .replace(/\((ore|raw|mineral|crystal)\)/g, '')
+              .replace(/[^a-z0-9]/g, '');
 
-        {/* Geología y Frecuencia de Minerales por Bioma (Alpha 5.0 Genesis) */}
-        {!selected.child && selected.planet.biomeMinerals && selected.planet.biomeMinerals.length > 0 && (
-          <div style={{ marginBottom: '1rem' }}>
-            <p
-              style={{
-                margin: '0 0 0.5rem',
-                fontSize: '0.55rem',
-                letterSpacing: '3px',
-                color: 'var(--secondary)',
-                fontFamily: 'var(--cinzel-font)',
-              }}
-            >
-              GEOLOGÍA Y FRECUENCIA DE OFRENDAS (GENESIS 5.0)
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
-              {selected.planet.biomeMinerals.map((m) => {
-                const isLeg = m.rareza.toLowerCase().includes('legend');
-                const isRare = m.rareza.toLowerCase() === 'raro';
-                const badgeColor = isLeg
-                  ? '#d4af37'
-                  : isRare
-                    ? '#f87171'
-                    : m.rareza.toLowerCase().includes('poco')
-                      ? '#38bdf8'
-                      : '#a18a8a';
-                return (
-                  <div
-                    key={m.mineral}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.5rem',
-                      padding: '0.42rem 0.6rem',
-                      background: 'rgba(255,255,255,0.025)',
-                      border: `1px solid ${isLeg ? 'rgba(212,175,55,0.38)' : 'rgba(255,255,255,0.07)'}`,
-                      borderRadius: '3px',
-                    }}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                          {m.mineral}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: '0.56rem',
-                            letterSpacing: '0.8px',
-                            padding: '0.08rem 0.35rem',
-                            borderRadius: '2px',
-                            border: `1px solid ${badgeColor}66`,
-                            color: badgeColor,
-                            fontFamily: 'var(--cinzel-font)',
-                            textTransform: 'uppercase',
-                          }}
-                        >
-                          {m.rareza}
-                        </span>
+          const biomeList = !selected.child && selected.planet.biomeMinerals ? selected.planet.biomeMinerals : [];
+          const usedResIds = new Set<string | number>();
+
+          type UnifiedMineralRow = {
+            key: string;
+            name: string;
+            rareza: string;
+            suelo: string;
+            rs?: number | string;
+            frecuencia: string;
+            resourceId?: string | number;
+          };
+
+          const rows: UnifiedMineralRow[] = biomeList.map((m) => {
+            const mKey = normKey(m.mineral);
+            const linked = matchingResources.find((r) => {
+              const rKey = normKey(r.name);
+              return rKey === mKey || rKey.includes(mKey) || mKey.includes(rKey);
+            });
+            if (linked) usedResIds.add(linked.id);
+            return {
+              key: `bio-${m.mineral}`,
+              name: m.mineral,
+              rareza: m.rareza,
+              suelo: m.suelo,
+              rs: m.rs,
+              frecuencia: m.frecuencia,
+              resourceId: linked?.id,
+            };
+          });
+
+          for (const res of matchingResources) {
+            if (usedResIds.has(res.id)) continue;
+            rows.push({
+              key: `res-${res.id}`,
+              name: res.name,
+              rareza: 'Confirmada',
+              suelo: `Depósito en ${searchBodyStr}`,
+              frecuencia: 'Ver ficha →',
+              resourceId: res.id,
+            });
+          }
+
+          if (rows.length === 0) return null;
+
+          return (
+            <div style={{ marginBottom: '1rem' }}>
+              <p
+                style={{
+                  margin: '0 0 0.5rem',
+                  fontSize: '0.55rem',
+                  letterSpacing: '3px',
+                  color: 'var(--secondary)',
+                  fontFamily: 'var(--cinzel-font)',
+                }}
+              >
+                GEOLOGÍA Y OFRENDAS ({rows.length})
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
+                {rows.map((m) => {
+                  const rLow = m.rareza.toLowerCase();
+                  const isLeg = rLow.includes('legend');
+                  const isRare = rLow === 'raro';
+                  const isConf = rLow.includes('confirm');
+                  const badgeColor = isLeg
+                    ? '#d4af37'
+                    : isRare
+                      ? '#f87171'
+                      : rLow.includes('poco')
+                        ? '#38bdf8'
+                        : isConf
+                          ? '#d4af37'
+                          : '#a18a8a';
+
+                  const cardStyle: React.CSSProperties = {
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                    padding: '0.44rem 0.62rem',
+                    background: 'rgba(255,255,255,0.025)',
+                    border: `1px solid ${isLeg ? 'rgba(212,175,55,0.42)' : 'rgba(255,255,255,0.08)'}`,
+                    borderRadius: '3px',
+                    textDecoration: 'none',
+                    color: 'inherit',
+                    transition: 'border-color 0.16s ease, background-color 0.16s ease',
+                  };
+
+                  const inner = (
+                    <>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                            {m.name}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: '0.54rem',
+                              letterSpacing: '0.8px',
+                              padding: '0.07rem 0.34rem',
+                              borderRadius: '2px',
+                              border: `1px solid ${badgeColor}66`,
+                              color: badgeColor,
+                              fontFamily: 'var(--cinzel-font)',
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            {m.rareza}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)', marginTop: '0.12rem' }}>
+                          {m.suelo}
+                          {m.rs ? ` · RS ${m.rs}` : ''}
+                        </div>
                       </div>
-                      <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '0.12rem' }}>
-                        {m.suelo}
-                        {m.rs ? ` · RS ${m.rs}` : ''}
-                      </div>
-                    </div>
-                    <span
-                      style={{
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        color: 'var(--secondary)',
-                        whiteSpace: 'nowrap',
-                        fontVariantNumeric: 'tabular-nums',
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          color: 'var(--secondary)',
+                          whiteSpace: 'nowrap',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {m.frecuencia}
+                      </span>
+                    </>
+                  );
+
+                  return m.resourceId !== undefined ? (
+                    <Link
+                      key={m.key}
+                      to={`/recurso/${m.resourceId}`}
+                      state={{ breadcrumbLabel: `OFRENDA: ${m.name}` }}
+                      style={cardStyle}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = 'var(--secondary)';
+                        e.currentTarget.style.background = 'rgba(212,175,55,0.08)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = isLeg
+                          ? 'rgba(212,175,55,0.42)'
+                          : 'rgba(255,255,255,0.08)';
+                        e.currentTarget.style.background = 'rgba(255,255,255,0.025)';
                       }}
                     >
-                      {m.frecuencia}
-                    </span>
-                  </div>
-                );
-              })}
+                      {inner}
+                    </Link>
+                  ) : (
+                    <div key={m.key} style={cardStyle}>
+                      {inner}
+                    </div>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(
+                    `/codice/ofrendas?system=${encodeURIComponent(systemName)}&body=${encodeURIComponent(`${searchBodyStr} (${itemType})`)}`,
+                  )
+                }
+                style={{
+                  width: '100%',
+                  padding: '0.65rem',
+                  background: 'linear-gradient(90deg, rgba(212, 175, 55, 0.12), rgba(212, 175, 55, 0.05))',
+                  border: '1px solid rgba(212, 175, 55, 0.4)',
+                  borderRadius: '3px',
+                  color: 'var(--secondary)',
+                  fontFamily: 'var(--cinzel-font)',
+                  letterSpacing: '1.8px',
+                  fontSize: '0.7rem',
+                  cursor: 'pointer',
+                  transition: 'border-color 0.2s ease, background-color 0.2s ease',
+                  marginTop: '0.6rem',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--secondary)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.4)';
+                }}
+              >
+                BUSCAR TODAS LAS OFRENDAS
+              </button>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Sprint 3: Enviar Waypoint al Ancalagon Overlay (Escuadra en vivo) */}
         <div
@@ -1702,13 +1747,14 @@ const OrbitalMap: React.FC<{
         style={{
           position: 'absolute',
           bottom: '1rem',
-          right: '1rem',
+          right: selectedPlanet ? '360px' : '1rem',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           gap: '0.25rem',
           zIndex: 15,
           userSelect: 'none',
+          transition: 'right 0.2s ease',
         }}
       >
         <div
@@ -2271,24 +2317,24 @@ const StarMap: React.FC = () => {
           <div
             style={{
               position: 'absolute',
-              top: '0.65rem',
-              left: '0.65rem',
-              right: '0.65rem',
-              zIndex: 12,
+              top: '0.55rem',
+              left: '0.55rem',
+              right: '0.55rem',
+              zIndex: 20,
               display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.4rem',
+              flexWrap: isTablet ? 'wrap' : 'nowrap',
+              gap: '0.35rem',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '0.4rem 0.55rem',
+              padding: '0.36rem 0.5rem',
               borderRadius: '6px',
-              background: 'rgba(8, 2, 3, 0.82)',
-              border: '1px solid rgba(212, 175, 55, 0.28)',
-              backdropFilter: 'blur(10px)',
+              background: 'rgba(8, 2, 3, 0.88)',
+              border: '1px solid rgba(212, 175, 55, 0.3)',
+              backdropFilter: 'blur(12px)',
             }}
           >
             {/* Selector de Sistemas */}
-            <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.26rem', flexWrap: 'nowrap', alignItems: 'center', flexShrink: 0 }}>
               {SISTEMAS.map((sys) => (
                 <button
                   key={sys.id}
@@ -2296,10 +2342,10 @@ const StarMap: React.FC = () => {
                   aria-pressed={selectedSystem === sys.id}
                   onClick={() => handleSelectSystem(sys.id)}
                   style={{
-                    padding: isMobile ? '0.3rem 0.55rem' : '0.34rem 0.72rem',
+                    padding: isMobile ? '0.28rem 0.48rem' : '0.3rem 0.58rem',
                     fontFamily: 'var(--cinzel-font)',
-                    fontSize: isMobile ? '0.6rem' : '0.68rem',
-                    letterSpacing: '1.5px',
+                    fontSize: isMobile ? '0.58rem' : '0.64rem',
+                    letterSpacing: '1.2px',
                     border: `1px solid ${selectedSystem === sys.id ? 'var(--secondary)' : 'rgba(255,255,255,0.12)'}`,
                     borderRadius: '3px',
                     background: selectedSystem === sys.id ? 'rgba(212,175,55,0.18)' : 'rgba(255,255,255,0.03)',
@@ -2307,10 +2353,11 @@ const StarMap: React.FC = () => {
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.3rem',
+                    gap: '0.26rem',
+                    whiteSpace: 'nowrap',
                   }}
                 >
-                  <Hexagon size={11} aria-hidden="true" style={{ opacity: 0.85 }} />
+                  <Hexagon size={10} aria-hidden="true" style={{ opacity: 0.85 }} />
                   <span>{sys.nombre.toUpperCase()}</span>
                 </button>
               ))}
@@ -2318,17 +2365,17 @@ const StarMap: React.FC = () => {
 
             {/* Buscador + Filtros (en 2D/Lista) */}
             {viewMode !== '3d' && (
-              <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', alignItems: 'center', flex: '1 1 auto', justifyContent: 'center' }}>
-                <div style={{ position: 'relative', width: isMobile ? '100%' : 190 }}>
+              <div style={{ display: 'flex', gap: '0.24rem', flexWrap: isTablet ? 'wrap' : 'nowrap', alignItems: 'center', flex: '1 1 auto', justifyContent: 'center', minWidth: 0 }}>
+                <div style={{ position: 'relative', width: isMobile ? '100%' : 145, flexShrink: 1 }}>
                   <label htmlFor={searchInputId} className="sr-only">
                     Buscar ubicación en el sistema
                   </label>
                   <Search
-                    size={13}
+                    size={12}
                     aria-hidden="true"
                     style={{
                       position: 'absolute',
-                      left: '0.6rem',
+                      left: '0.5rem',
                       top: '50%',
                       transform: 'translateY(-50%)',
                       color: 'var(--text-muted)',
@@ -2340,11 +2387,11 @@ const StarMap: React.FC = () => {
                     name="starmap-search"
                     type="text"
                     autoComplete="off"
-                    placeholder="Buscar ubicación…"
+                    placeholder="Buscar…"
                     value={searchQuery}
                     onChange={(e) => updateParams({ search: e.target.value || null }, true)}
                     className="search-input"
-                    style={{ padding: '0.32rem 0.5rem 0.32rem 1.8rem', fontSize: '0.74rem', width: '100%', boxSizing: 'border-box' }}
+                    style={{ padding: '0.28rem 0.45rem 0.28rem 1.6rem', fontSize: '0.7rem', width: '100%', boxSizing: 'border-box' }}
                   />
                 </div>
                 {FILTERS.map((f) => (
@@ -2357,11 +2404,12 @@ const StarMap: React.FC = () => {
                     onClick={() => updateParams({ filter: f.id === 'all' ? null : f.id })}
                     title={f.label}
                     style={{
-                      padding: '0.3rem 0.5rem',
-                      fontSize: '0.66rem',
+                      padding: '0.26rem 0.44rem',
+                      fontSize: '0.62rem',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '0.28rem',
+                      gap: '0.22rem',
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     {f.icon}
@@ -2523,14 +2571,14 @@ const StarMap: React.FC = () => {
                 <div
                   style={{
                     position: 'absolute',
-                    top: '0.6rem',
-                    right: '0.6rem',
-                    background: 'rgba(5,1,1,0.7)',
+                    top: isTablet ? '5.4rem' : '3.6rem',
+                    right: '0.75rem',
+                    background: 'rgba(5,1,1,0.78)',
                     padding: '0.3rem 0.6rem',
                     border: '1px solid rgba(212,175,55,0.2)',
                     borderRadius: '2px',
                     backdropFilter: 'blur(8px)',
-                    zIndex: 2,
+                    zIndex: 5,
                   }}
                 >
                   <p style={{ margin: 0, fontSize: isMobile ? '0.55rem' : '0.6rem', color: 'var(--text-muted)', fontFamily: 'var(--cinzel-font)', letterSpacing: '1px' }}>
@@ -2542,12 +2590,14 @@ const StarMap: React.FC = () => {
                 <div
                   style={{
                     position: 'absolute',
-                    top: '1rem',
-                    right: '1rem',
-                    width: isTablet ? '260px' : '300px',
-                    maxHeight: 'calc(100% - 2rem)',
-                    zIndex: 10,
-                    overflowY: 'auto',
+                    top: isTablet ? '5.4rem' : '3.6rem',
+                    right: '0.75rem',
+                    bottom: '0.75rem',
+                    width: isTablet ? '290px' : '340px',
+                    zIndex: 18,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    pointerEvents: 'auto',
                   }}
                 >
                   <DetailPanel
