@@ -19,7 +19,6 @@ import {
   X,
 } from 'lucide-react';
 import { getResources } from '../api/client';
-import DualLabel from '../components/DualLabel';
 import { ShardThreatsPanel } from '../components/ShardThreatsPanel';
 import { TERMINOLOGY } from '../constants/terminology';
 
@@ -2234,225 +2233,16 @@ const StarMap: React.FC = () => {
   ];
 
   return (
-    <div style={{ padding: isMobile ? '0 0.5rem 4rem' : '0 1rem 4rem', maxWidth: '1400px', margin: '0 auto' }}>
-      {/* ── PAGE HEADER ── */}
+    <div style={{ padding: isMobile ? '0 0.35rem 3rem' : '0 0.75rem 3rem', maxWidth: '100%', margin: '0 auto' }}>
+      <h1 className="sr-only">
+        {TERMINOLOGY.nexo.sacred} — {activeSistema.nombre}
+      </h1>
+
+      {/* ── MAIN FULL-VIEWPORT MAP WITH FLOATING HUD CONTROLS INSIDE ── */}
       <motion.div
-        initial={{ opacity: 0, y: -20 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-        style={{ textAlign: 'center', padding: isMobile ? '1.5rem 0.5rem 1rem' : '2rem 1rem 1.5rem' }}
-      >
-        <p style={{ fontFamily: 'var(--cinzel-font)', fontSize: '0.65rem', letterSpacing: '6px', color: 'var(--text-muted)', margin: '0 0 0.5rem' }}>
-          <span aria-hidden="true">☩ </span>CARTOGRAFÍA DEL VACÍO<span aria-hidden="true"> ☩</span>
-        </p>
-        <h1 style={{ margin: '0 0 0.65rem' }}>
-          <DualLabel
-            sacred={TERMINOLOGY.nexo.sacred}
-            tactical={TERMINOLOGY.nexo.tactical}
-            size="lg"
-            align="center"
-            sacredColor="var(--secondary)"
-          />
-        </h1>
-        <h2 className="sr-only">
-          Cartografía y Regiones Estelares de {activeSistema.nombre}
-        </h2>
-        <p
-          className="prose-grimoire"
-          style={{
-            color: 'var(--text-muted)',
-            fontSize: isMobile ? '0.8rem' : '0.9rem',
-            letterSpacing: '0.5px',
-            margin: '0 auto',
-          }}
-        >
-          {isMobile ? activeSistema.nombre : activeSistema.descripcion}
-        </p>
-        {!isMobile && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', marginTop: '1rem', opacity: 0.5 }}>
-            <div style={{ width: '60px', height: '1px', background: 'linear-gradient(to right, transparent, var(--secondary))' }} />
-            <span translate="no" style={{ color: 'var(--secondary)', fontFamily: 'var(--cinzel-font)', fontSize: '0.6rem', letterSpacing: '4px' }}>
-              IN NOMINI OBLIVIONIS
-            </span>
-            <div style={{ width: '60px', height: '1px', background: 'linear-gradient(to left, transparent, var(--secondary))' }} />
-          </div>
-        )}
-
-        {/* ── SYSTEM SELECTOR ── */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.4rem', marginTop: '1.2rem', flexWrap: 'wrap' }}>
-          {SISTEMAS.map((sys) => (
-            <button
-              key={sys.id}
-              type="button"
-              aria-pressed={selectedSystem === sys.id}
-              onClick={() => handleSelectSystem(sys.id)}
-              style={{
-                padding: isMobile ? '0.35rem 0.7rem' : '0.45rem 1rem',
-                fontFamily: 'var(--cinzel-font)',
-                fontSize: isMobile ? '0.6rem' : '0.7rem',
-                letterSpacing: '2px',
-                border: `1px solid ${selectedSystem === sys.id ? 'var(--secondary)' : 'rgba(255,255,255,0.1)'}`,
-                borderRadius: '2px',
-                background: selectedSystem === sys.id ? 'rgba(212,175,55,0.15)' : 'rgba(255,255,255,0.02)',
-                color: selectedSystem === sys.id ? 'var(--secondary)' : 'var(--text-muted)',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                transition: 'border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease',
-                boxShadow: selectedSystem === sys.id ? '0 0 12px rgba(212,175,55,0.2)' : 'none',
-              }}
-            >
-              <Hexagon size={12} aria-hidden="true" style={{ opacity: 0.8 }} />
-              <span>{sys.nombre.toUpperCase()}</span>
-              <span style={{ marginLeft: '0.2rem', fontSize: '0.55rem', opacity: 0.7, letterSpacing: '1px' }}>
-                {sys.afiliacion.split('/')[0].trim().toUpperCase()}
-              </span>
-            </button>
-          ))}
-        </div>
-      </motion.div>
-
-      {/* ── CONTROLS BAR ── */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.3 }}
-        style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center', marginBottom: '0.8rem', padding: '0 0.25rem' }}
-      >
-        <div style={{ position: 'relative', flex: isMobile ? '1 1 100%' : '1 1 200px', maxWidth: isMobile ? '100%' : 280 }}>
-          <label htmlFor={searchInputId} className="sr-only">
-            Buscar ubicación en el sistema
-          </label>
-          <Search
-            size={15}
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              left: '0.8rem',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--text-muted)',
-              pointerEvents: 'none',
-            }}
-          />
-          <input
-            id={searchInputId}
-            name="starmap-search"
-            type="text"
-            autoComplete="off"
-            placeholder="Buscar ubicación…"
-            value={searchQuery}
-            onChange={(e) => updateParams({ search: e.target.value || null }, true)}
-            className="search-input"
-            style={{ paddingLeft: '2.2rem', width: '100%', boxSizing: 'border-box' }}
-          />
-        </div>
-
-        <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', flex: '1 1 auto' }}>
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={activeFilter === f.id}
-              aria-label={f.label}
-              className={`filter-btn ${activeFilter === f.id ? 'active' : ''}`}
-              onClick={() => updateParams({ filter: f.id === 'all' ? null : f.id })}
-              title={f.label}
-              style={{
-                padding: isMobile ? '0.45rem 0.55rem' : undefined,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-              }}
-            >
-              {f.icon}
-              {!isMobile && <span>{f.label}</span>}
-            </button>
-          ))}
-        </div>
-
-        {/* View toggle */}
-        <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: '3px', overflow: 'hidden', flexShrink: 0 }}>
-          <button
-            type="button"
-            aria-pressed={viewMode === 'orbital'}
-            aria-label="Vista orbital"
-            onClick={() => updateParams({ view: null })}
-            style={{
-              padding: '0.45rem 0.75rem',
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: '0.7rem',
-              fontFamily: 'var(--cinzel-font)',
-              letterSpacing: '1px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              transition: 'background-color 0.2s ease, color 0.2s ease',
-              background: viewMode === 'orbital' ? 'var(--primary)' : 'rgba(255,255,255,0.03)',
-              color: viewMode === 'orbital' ? '#fff' : 'var(--text-muted)',
-            }}
-          >
-            <Radar size={14} aria-hidden="true" />
-            {!isMobile && <span>ORBITAL</span>}
-          </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === '3d'}
-            aria-label="Vista 3D interactiva"
-            onClick={() => updateParams({ view: '3d' })}
-            style={{
-              padding: '0.45rem 0.75rem',
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: '0.7rem',
-              fontFamily: 'var(--cinzel-font)',
-              letterSpacing: '1px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              transition: 'background-color 0.2s ease, color 0.2s ease',
-              background: viewMode === '3d' ? 'var(--primary)' : 'rgba(255,255,255,0.03)',
-              color: viewMode === '3d' ? '#fff' : 'var(--text-muted)',
-              borderLeft: '1px solid var(--border)',
-            }}
-          >
-            <Globe size={14} aria-hidden="true" />
-            {!isMobile && <span>3D</span>}
-          </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === 'grid'}
-            aria-label="Vista de lista"
-            onClick={() => updateParams({ view: 'grid' })}
-            style={{
-              padding: '0.45rem 0.75rem',
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: '0.7rem',
-              fontFamily: 'var(--cinzel-font)',
-              letterSpacing: '1px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              transition: 'background-color 0.2s ease, color 0.2s ease',
-              background: viewMode === 'grid' ? 'var(--primary)' : 'rgba(255,255,255,0.03)',
-              color: viewMode === 'grid' ? '#fff' : 'var(--text-muted)',
-              borderLeft: '1px solid var(--border)',
-            }}
-          >
-            <LayoutList size={14} aria-hidden="true" />
-            {!isMobile && <span>LISTA</span>}
-          </button>
-        </div>
-      </motion.div>
-
-      {/* ── MAIN LAYOUT ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4, duration: 0.6 }}
+        transition={{ duration: 0.4 }}
         style={{
           display: viewMode === 'grid' && !isMobile ? 'grid' : 'block',
           gridTemplateColumns: selectedPlanet && viewMode === 'grid' && !isMobile ? '1fr 320px' : '1fr',
@@ -2463,13 +2253,190 @@ const StarMap: React.FC = () => {
         <div
           className="surface-monolith"
           style={{
-            padding: viewMode === 'orbital' ? '0' : '1rem',
+            padding: viewMode === 'grid' ? '4.2rem 1rem 1rem' : '0',
             overflow: 'hidden',
-            aspectRatio: viewMode === 'orbital' && !isMobile ? '16/10' : undefined,
-            minHeight: viewMode === 'orbital' ? (isMobile ? '65vw' : undefined) : 'auto',
+            height: viewMode === 'grid' ? 'auto' : isMobile ? '78vh' : 'calc(100vh - 118px)',
+            minHeight: viewMode === 'grid' ? 'auto' : '580px',
             position: 'relative',
           }}
         >
+          {/* ── BARRA FLOTANTE INTEGRADA DENTRO DEL MAPA (Sistemas + Buscador + Filtros + Vista) ── */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '0.65rem',
+              left: '0.65rem',
+              right: '0.65rem',
+              zIndex: 12,
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.4rem',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '0.4rem 0.55rem',
+              borderRadius: '6px',
+              background: 'rgba(8, 2, 3, 0.82)',
+              border: '1px solid rgba(212, 175, 55, 0.28)',
+              backdropFilter: 'blur(10px)',
+            }}
+          >
+            {/* Selector de Sistemas */}
+            <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              {SISTEMAS.map((sys) => (
+                <button
+                  key={sys.id}
+                  type="button"
+                  aria-pressed={selectedSystem === sys.id}
+                  onClick={() => handleSelectSystem(sys.id)}
+                  style={{
+                    padding: isMobile ? '0.3rem 0.55rem' : '0.34rem 0.72rem',
+                    fontFamily: 'var(--cinzel-font)',
+                    fontSize: isMobile ? '0.6rem' : '0.68rem',
+                    letterSpacing: '1.5px',
+                    border: `1px solid ${selectedSystem === sys.id ? 'var(--secondary)' : 'rgba(255,255,255,0.12)'}`,
+                    borderRadius: '3px',
+                    background: selectedSystem === sys.id ? 'rgba(212,175,55,0.18)' : 'rgba(255,255,255,0.03)',
+                    color: selectedSystem === sys.id ? 'var(--secondary)' : 'var(--text-muted)',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.3rem',
+                  }}
+                >
+                  <Hexagon size={11} aria-hidden="true" style={{ opacity: 0.85 }} />
+                  <span>{sys.nombre.toUpperCase()}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Buscador + Filtros (en 2D/Lista) */}
+            {viewMode !== '3d' && (
+              <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', alignItems: 'center', flex: '1 1 auto', justifyContent: 'center' }}>
+                <div style={{ position: 'relative', width: isMobile ? '100%' : 190 }}>
+                  <label htmlFor={searchInputId} className="sr-only">
+                    Buscar ubicación en el sistema
+                  </label>
+                  <Search
+                    size={13}
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      left: '0.6rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      color: 'var(--text-muted)',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                  <input
+                    id={searchInputId}
+                    name="starmap-search"
+                    type="text"
+                    autoComplete="off"
+                    placeholder="Buscar ubicación…"
+                    value={searchQuery}
+                    onChange={(e) => updateParams({ search: e.target.value || null }, true)}
+                    className="search-input"
+                    style={{ padding: '0.32rem 0.5rem 0.32rem 1.8rem', fontSize: '0.74rem', width: '100%', boxSizing: 'border-box' }}
+                  />
+                </div>
+                {FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    aria-pressed={activeFilter === f.id}
+                    aria-label={f.label}
+                    className={`filter-btn ${activeFilter === f.id ? 'active' : ''}`}
+                    onClick={() => updateParams({ filter: f.id === 'all' ? null : f.id })}
+                    title={f.label}
+                    style={{
+                      padding: '0.3rem 0.5rem',
+                      fontSize: '0.66rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.28rem',
+                    }}
+                  >
+                    {f.icon}
+                    {!isMobile && <span>{f.label}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* View toggle */}
+            <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: '3px', overflow: 'hidden', flexShrink: 0 }}>
+              <button
+                type="button"
+                aria-pressed={viewMode === 'orbital'}
+                aria-label="Vista orbital"
+                onClick={() => updateParams({ view: null })}
+                style={{
+                  padding: '0.36rem 0.65rem',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.68rem',
+                  fontFamily: 'var(--cinzel-font)',
+                  letterSpacing: '1px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  background: viewMode === 'orbital' ? 'var(--primary)' : 'rgba(255,255,255,0.03)',
+                  color: viewMode === 'orbital' ? '#fff' : 'var(--text-muted)',
+                }}
+              >
+                <Radar size={13} aria-hidden="true" />
+                {!isMobile && <span>ORBITAL</span>}
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === '3d'}
+                aria-label="Vista 3D interactiva"
+                onClick={() => updateParams({ view: '3d' })}
+                style={{
+                  padding: '0.36rem 0.65rem',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.68rem',
+                  fontFamily: 'var(--cinzel-font)',
+                  letterSpacing: '1px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  background: viewMode === '3d' ? 'var(--primary)' : 'rgba(255,255,255,0.03)',
+                  color: viewMode === '3d' ? '#fff' : 'var(--text-muted)',
+                  borderLeft: '1px solid var(--border)',
+                }}
+              >
+                <Globe size={13} aria-hidden="true" />
+                {!isMobile && <span>3D</span>}
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === 'grid'}
+                aria-label="Vista de lista"
+                onClick={() => updateParams({ view: 'grid' })}
+                style={{
+                  padding: '0.36rem 0.65rem',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.68rem',
+                  fontFamily: 'var(--cinzel-font)',
+                  letterSpacing: '1px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  background: viewMode === 'grid' ? 'var(--primary)' : 'rgba(255,255,255,0.03)',
+                  color: viewMode === 'grid' ? '#fff' : 'var(--text-muted)',
+                  borderLeft: '1px solid var(--border)',
+                }}
+              >
+                <LayoutList size={13} aria-hidden="true" />
+                {!isMobile && <span>LISTA</span>}
+              </button>
+            </div>
+          </div>
+
           {viewMode === '3d' ? (
             <Suspense
               fallback={
