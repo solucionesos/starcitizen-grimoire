@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -22,6 +22,8 @@ import { getResources } from '../api/client';
 import DualLabel from '../components/DualLabel';
 import { ShardThreatsPanel } from '../components/ShardThreatsPanel';
 import { TERMINOLOGY } from '../constants/terminology';
+
+const StarMap3D = lazy(() => import('../components/StarMap3D'));
 import STARMAP_JSON from '../data/starmap.json';
 import type { Resource } from '../types';
 
@@ -2103,7 +2105,8 @@ const StarMap: React.FC = () => {
     [rawSystem],
   );
   const selectedSystem = activeSistema.id;
-  const viewMode = searchParams.get('view') === 'grid' ? 'grid' : 'orbital';
+  const rawView = searchParams.get('view');
+  const viewMode = rawView === 'grid' ? 'grid' : rawView === '3d' ? '3d' : 'orbital';
   const rawFilter = searchParams.get('filter') as LocationType | 'all' | null;
   const activeFilter: LocationType | 'all' = rawFilter && VALID_FILTERS.has(rawFilter) ? rawFilter : 'all';
   const searchQuery = searchParams.get('search') ?? '';
@@ -2396,6 +2399,30 @@ const StarMap: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={viewMode === '3d'}
+            aria-label="Vista 3D interactiva"
+            onClick={() => updateParams({ view: '3d' })}
+            style={{
+              padding: '0.45rem 0.75rem',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '0.7rem',
+              fontFamily: 'var(--cinzel-font)',
+              letterSpacing: '1px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              transition: 'background-color 0.2s ease, color 0.2s ease',
+              background: viewMode === '3d' ? 'var(--primary)' : 'rgba(255,255,255,0.03)',
+              color: viewMode === '3d' ? '#fff' : 'var(--text-muted)',
+              borderLeft: '1px solid var(--border)',
+            }}
+          >
+            <Globe size={14} aria-hidden="true" />
+            {!isMobile && <span>3D</span>}
+          </button>
+          <button
+            type="button"
             aria-pressed={viewMode === 'grid'}
             aria-label="Vista de lista"
             onClick={() => updateParams({ view: 'grid' })}
@@ -2443,7 +2470,37 @@ const StarMap: React.FC = () => {
             position: 'relative',
           }}
         >
-          {viewMode === 'orbital' ? (
+          {viewMode === '3d' ? (
+            <Suspense
+              fallback={
+                <div
+                  style={{
+                    height: '560px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: 'var(--cinzel-font)',
+                    color: 'var(--secondary)',
+                    letterSpacing: '2px',
+                  }}
+                >
+                  INICIALIZANDO PROYECCIÓN 3D…
+                </div>
+              }
+            >
+              <StarMap3D
+                systemId={selectedSystem}
+                systemName={activeSistema.nombre}
+                starColor={activeSistema.color_estrella}
+                planets={allPlanets}
+                defaultRoom={squadRoom}
+                onSelectPlanet={(pid) => {
+                  const found = allPlanets.find((p) => p.id === pid);
+                  if (found) handleSelectPlanet(found);
+                }}
+              />
+            </Suspense>
+          ) : viewMode === 'orbital' ? (
             <>
               <OrbitalMap
                 key={selectedSystem}
