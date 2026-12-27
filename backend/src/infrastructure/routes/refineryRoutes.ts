@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import crypto from 'node:crypto';
 import { optionalAuth, AuthenticatedRequest } from '../auth/authMiddleware.js';
 import { db } from '../database/sqlite.js';
+import { emitLiveGlobalEvent } from './liveHub.js';
 
 export const refineryRouter = Router();
 
@@ -92,6 +93,7 @@ refineryRouter.post('/', optionalAuth, (req: AuthenticatedRequest, res: Response
   );
 
   const created = db.prepare('SELECT * FROM refinery_jobs WHERE id = ?').get(id);
+  emitLiveGlobalEvent('refinery_updated', { ts: Date.now() });
   res.status(201).json({ job: serializeRow(created) });
 });
 
@@ -117,6 +119,7 @@ refineryRouter.patch('/:id', optionalAuth, (req: AuthenticatedRequest, res: Resp
     id,
   );
   const updated = db.prepare('SELECT * FROM refinery_jobs WHERE id = ?').get(id);
+  emitLiveGlobalEvent('refinery_updated', { ts: Date.now() });
   res.json({ job: serializeRow(updated) });
 });
 
@@ -124,5 +127,6 @@ refineryRouter.patch('/:id', optionalAuth, (req: AuthenticatedRequest, res: Resp
 refineryRouter.delete('/:id', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
   const id = String(req.params.id || '');
   db.prepare('DELETE FROM refinery_jobs WHERE id = ?').run(id);
+  emitLiveGlobalEvent('refinery_updated', { ts: Date.now() });
   res.json({ ok: true });
 });

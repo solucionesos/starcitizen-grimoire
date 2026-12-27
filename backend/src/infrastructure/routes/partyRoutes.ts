@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
+import { emitLiveRoomEvent, registerLiveRoomSnapshotProvider } from './liveHub.js';
 
 export interface PartyMemberFix {
   system: string;
@@ -131,7 +132,17 @@ function broadcastEvent(room: PartyRoom, eventName: string, payload: unknown): v
       room.clients.delete(res);
     }
   }
+  emitLiveRoomEvent(room.code, eventName, payload);
 }
+
+registerLiveRoomSnapshotProvider((code: string) => {
+  const room = getOrCreateRoom(normalizeRoomCode(code));
+  pruneRoom(room);
+  return {
+    members: Array.from(room.members.values()),
+    waypoints: room.waypoints,
+  };
+});
 
 function broadcastRoster(room: PartyRoom): void {
   const members = Array.from(room.members.values()).sort((a, b) =>

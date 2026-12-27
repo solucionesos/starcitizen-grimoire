@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { emitLiveGlobalEvent, registerLiveThreatsSnapshotProvider } from './liveHub.js';
 
 export type ShardThreatKind = 'pirates' | 'interdiction' | 'camped' | 'pvp';
 
@@ -69,9 +70,14 @@ function broadcast(event: string, data: unknown) {
       sseClients.delete(res);
     }
   }
+  emitLiveGlobalEvent(event, data);
 }
 
 loadThreats();
+registerLiveThreatsSnapshotProvider(() => {
+  pruneExpired();
+  return threats;
+});
 
 setInterval(() => {
   if (pruneExpired()) {

@@ -29,6 +29,7 @@ import { squadRouter } from './routes/squadRoutes.js';
 import { partyRouter } from './routes/partyRoutes.js';
 import { refineryRouter } from './routes/refineryRoutes.js';
 import { threatRouter } from './routes/threatRoutes.js';
+import { liveRouter } from './routes/liveHub.js';
 import { verifySyncToken } from './auth/syncToken.js';
 import { resolveChronicleActors } from './auth/characterAvatars.js';
 
@@ -72,6 +73,7 @@ app.use('/api/squads', squadRouter);
 app.use('/api/party', partyRouter);
 app.use('/api/refinery', refineryRouter);
 app.use('/api/threats', threatRouter);
+app.use('/api/live', liveRouter);
 app.use('/api/polls', conclaveRouter);
 app.use('/api/verdicts', conclaveRouter);
 
