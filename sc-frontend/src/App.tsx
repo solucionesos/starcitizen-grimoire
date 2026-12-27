@@ -9,7 +9,21 @@ import {
   useLocation,
 } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
-import { Menu, X, LogOut, Sparkles, ChevronDown, Shield, UserCheck } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  Compass,
+  Flame,
+  Home as HomeIcon,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Shield,
+  Sparkles,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import logo from './assets/logo.png';
 import { getCouncilUsers, getVersion } from './api/client';
 import { TERMINOLOGY, type TermEntry } from './constants/terminology';
@@ -79,17 +93,6 @@ const OPERACIONES_ITEMS: readonly NavGroupItem[] = [
   { to: '/datavelo', term: TERMINOLOGY.datavelo },
 ];
 
-const MOBILE_MENU_INLINE_STYLE: React.CSSProperties = {
-  position: 'static',
-  opacity: 1,
-  visibility: 'visible',
-  transform: 'none',
-  pointerEvents: 'auto',
-  minWidth: 'unset',
-  width: '100%',
-  marginTop: '0.35rem',
-};
-
 function useIsMobileViewport(): boolean {
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -157,11 +160,13 @@ interface NavDropdownGroupProps {
   id: Exclude<DropdownId, 'user'>;
   label: string;
   subtitle: string;
+  icon: React.ReactNode;
   items: readonly NavGroupItem[];
   isActiveGroup: boolean;
   openDropdown: DropdownId | null;
   setOpenDropdown: React.Dispatch<React.SetStateAction<DropdownId | null>>;
-  isMobile: boolean;
+  expanded: boolean;
+  onExpandSidebar: () => void;
   onNavigate: () => void;
 }
 
@@ -169,39 +174,34 @@ const NavDropdownGroup: React.FC<NavDropdownGroupProps> = ({
   id,
   label,
   subtitle,
+  icon,
   items,
   isActiveGroup,
   openDropdown,
   setOpenDropdown,
-  isMobile,
+  expanded,
+  onExpandSidebar,
   onNavigate,
 }) => {
   const { pathname } = useLocation();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const isOpen = openDropdown === id;
+  const isOpen = openDropdown === id && expanded;
   const menuId = `nav-menu-${id}`;
 
   return (
     <div
-      className={`nav-dropdown ${isOpen ? 'open' : ''}`}
-      style={isMobile ? { flexDirection: 'column', alignItems: 'stretch', width: '100%' } : undefined}
-      onBlur={(e) => {
-        if (
-          !isMobile &&
-          e.relatedTarget instanceof Node &&
-          !e.currentTarget.contains(e.relatedTarget)
-        ) {
-          setOpenDropdown((prev) => (prev === id ? null : prev));
-        }
-      }}
+      className={`sidebar-group ${isOpen ? 'open' : ''}`}
       onKeyDown={(e) =>
         handleDropdownKeyDown(
           e,
           menuRef,
           triggerRef,
           isOpen,
-          () => setOpenDropdown(id),
+          () => {
+            onExpandSidebar();
+            setOpenDropdown(id);
+          },
           () => setOpenDropdown(null),
         )
       }
@@ -209,28 +209,31 @@ const NavDropdownGroup: React.FC<NavDropdownGroupProps> = ({
       <button
         ref={triggerRef}
         type="button"
-        className="nav-dropdown-trigger"
+        className={`sidebar-item ${isActiveGroup ? 'active' : ''}`}
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-controls={menuId}
-        style={{
-          color: isActiveGroup || isOpen ? 'var(--secondary)' : undefined,
-          borderBottomColor: isActiveGroup ? 'var(--secondary)' : undefined,
-          width: isMobile ? '100%' : undefined,
-          justifyContent: isMobile ? 'space-between' : undefined,
+        title={label}
+        onClick={() => {
+          if (!expanded) {
+            onExpandSidebar();
+            setOpenDropdown(id);
+          } else {
+            setOpenDropdown((prev) => (prev === id ? null : id));
+          }
         }}
-        onClick={() => setOpenDropdown((prev) => (prev === id ? null : id))}
       >
-        <span style={{ display: 'flex', flexDirection: 'column', alignItems: isMobile ? 'flex-start' : 'center', lineHeight: 1.2 }}>
-          <span>{label}</span>
-          <span className="nav-link-sub">{subtitle}</span>
+        <span className="sidebar-item-icon">{icon}</span>
+        <span className="sidebar-item-text">
+          <span className="sidebar-item-title">{label}</span>
+          <span className="sidebar-item-sub">{subtitle}</span>
         </span>
         <ChevronDown
           size={14}
           aria-hidden="true"
+          className="sidebar-chevron"
           style={{
             transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-            transition: 'transform 0.18s ease',
           }}
         />
       </button>
@@ -241,8 +244,7 @@ const NavDropdownGroup: React.FC<NavDropdownGroupProps> = ({
           ref={menuRef}
           role="menu"
           aria-label={label}
-          className="nav-dropdown-menu"
-          style={isMobile ? MOBILE_MENU_INLINE_STYLE : undefined}
+          className="sidebar-submenu"
         >
           {items.map((item) => {
             const itemActive =
@@ -254,7 +256,7 @@ const NavDropdownGroup: React.FC<NavDropdownGroupProps> = ({
                 key={item.to}
                 to={item.to}
                 role="menuitem"
-                className={`nav-dropdown-item ${itemActive ? 'active' : ''}`}
+                className={`sidebar-subitem ${itemActive ? 'active' : ''}`}
                 onClick={onNavigate}
               >
                 <DualLabel sacred={item.term.sacred} tactical={item.term.tactical} size="sm" />
@@ -267,18 +269,28 @@ const NavDropdownGroup: React.FC<NavDropdownGroupProps> = ({
   );
 };
 
-const NavCartBadge: React.FC<{ closeMenu: () => void }> = ({ closeMenu }) => {
+const NavCartBadge: React.FC<{ closeMenu: () => void; expanded: boolean }> = ({ closeMenu, expanded }) => {
   const { cart } = useAltar();
   const total = cart.reduce((acc, item) => acc + item.quantity, 0);
   return (
     <NavLink
       to="/altar"
-      className="nav-link"
-      style={({ isActive }) => ({ color: isActive ? 'var(--primary)' : 'var(--secondary)' })}
+      className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}
+      title={`ALTAR [${total}] — Crafting`}
       onClick={closeMenu}
     >
-      <div className="tabular-nums">ALTAR [{total}]</div>
-      <div className="nav-link-sub">Crafting</div>
+      <span className="sidebar-item-icon" style={{ position: 'relative' }}>
+        <Flame size={19} aria-hidden="true" style={{ color: 'var(--secondary)' }} />
+        {!expanded && total > 0 && (
+          <span className="sidebar-mini-badge tabular-nums">{total}</span>
+        )}
+      </span>
+      <span className="sidebar-item-text">
+        <span className="sidebar-item-title tabular-nums" style={{ color: 'var(--secondary)' }}>
+          ALTAR [{total}]
+        </span>
+        <span className="sidebar-item-sub">Crafting</span>
+      </span>
     </NavLink>
   );
 };
@@ -287,7 +299,8 @@ interface UserNavSectionProps {
   onOpenAuth: () => void;
   openDropdown: DropdownId | null;
   setOpenDropdown: React.Dispatch<React.SetStateAction<DropdownId | null>>;
-  isMobile: boolean;
+  expanded: boolean;
+  onExpandSidebar: () => void;
   onNavigate: () => void;
 }
 
@@ -295,7 +308,8 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
   onOpenAuth,
   openDropdown,
   setOpenDropdown,
-  isMobile,
+  expanded,
+  onExpandSidebar,
   onNavigate,
 }) => {
   const { user, logout } = useAuth();
@@ -346,52 +360,32 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
           onNavigate();
           onOpenAuth();
         }}
-        className="btn-primary"
+        className="btn-primary sidebar-auth-btn"
         title={TERMINOLOGY.cruzarUmbral.tactical}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '0.5rem',
-          fontSize: '0.75rem',
-          padding: '0.55rem 1rem',
-          letterSpacing: '1px',
-          alignSelf: isMobile ? 'stretch' : 'center',
-          justifyContent: 'center',
-        }}
       >
-        <Sparkles size={14} aria-hidden="true" />
-        <span>{TERMINOLOGY.cruzarUmbral.sacred.toUpperCase()}</span>
+        <Sparkles size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+        {expanded && <span>{TERMINOLOGY.cruzarUmbral.sacred.toUpperCase()}</span>}
       </button>
     );
   }
 
   const rankColor = user.rank?.color || 'var(--secondary)';
-  const isOpen = openDropdown === 'user';
+  const isOpen = openDropdown === 'user' && expanded;
   const menuId = 'nav-menu-user';
 
   return (
     <div
-      className={`nav-dropdown ${isOpen ? 'open' : ''}`}
-      style={{
-        alignSelf: isMobile ? 'stretch' : 'center',
-        ...(isMobile ? { flexDirection: 'column', alignItems: 'stretch', width: '100%' } : {}),
-      }}
-      onBlur={(e) => {
-        if (
-          !isMobile &&
-          e.relatedTarget instanceof Node &&
-          !e.currentTarget.contains(e.relatedTarget)
-        ) {
-          setOpenDropdown((prev) => (prev === 'user' ? null : prev));
-        }
-      }}
+      className={`sidebar-group ${isOpen ? 'open' : ''}`}
       onKeyDown={(e) =>
         handleDropdownKeyDown(
           e,
           menuRef,
           triggerRef,
           isOpen,
-          () => setOpenDropdown('user'),
+          () => {
+            onExpandSidebar();
+            setOpenDropdown('user');
+          },
           () => setOpenDropdown(null),
         )
       }
@@ -399,58 +393,46 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
       <button
         ref={triggerRef}
         type="button"
-        className="nav-dropdown-trigger"
+        className="sidebar-item sidebar-user-trigger"
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-controls={menuId}
         aria-label={`Menú de ${user.display_name}`}
-        onClick={() => setOpenDropdown((prev) => (prev === 'user' ? null : 'user'))}
-        style={{
-          padding: '0.35rem 0.65rem',
-          width: isMobile ? '100%' : undefined,
-          justifyContent: isMobile ? 'space-between' : undefined,
+        title={user.display_name}
+        onClick={() => {
+          if (!expanded) {
+            onExpandSidebar();
+            setOpenDropdown('user');
+          } else {
+            setOpenDropdown((prev) => (prev === 'user' ? null : 'user'));
+          }
         }}
       >
-        <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+        <span className="sidebar-item-icon" style={{ position: 'relative' }}>
           <CharacterPortrait
             src={user.avatar_url || user.discord_avatar}
             alt={user.display_name}
-            size={32}
+            size={30}
             borderColor={rankColor}
           />
-          <span style={{ textAlign: 'left', minWidth: 0 }}>
-            <span
-              style={{
-                display: 'block',
-                fontSize: '0.78rem',
-                color: 'var(--text-main)',
-                fontWeight: 'bold',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                maxWidth: '140px',
-              }}
-            >
-              {user.display_name}
-            </span>
-            <span
-              style={{
-                display: 'block',
-                fontSize: '0.62rem',
-                color: rankColor,
-                fontFamily: 'var(--cinzel-font)',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                maxWidth: '140px',
-              }}
-            >
-              {user.cargo || user.rank?.name}
-            </span>
+          {canAccessCouncil && pendingCount > 0 && !expanded && (
+            <span className="sidebar-mini-badge tabular-nums">{pendingCount}</span>
+          )}
+        </span>
+
+        <span className="sidebar-item-text">
+          <span className="sidebar-item-title" style={{ color: 'var(--text-main)' }}>
+            {user.display_name}
+          </span>
+          <span
+            className="sidebar-item-sub"
+            style={{ color: rankColor, fontFamily: 'var(--cinzel-font)', opacity: 0.9 }}
+          >
+            {user.cargo || user.rank?.name}
           </span>
         </span>
 
-        {canAccessCouncil && pendingCount > 0 && (
+        {canAccessCouncil && pendingCount > 0 && expanded && (
           <span
             className="tabular-nums"
             title={`${pendingCount} solicitudes pendientes en el Umbral`}
@@ -458,10 +440,11 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
               background: 'var(--primary)',
               color: '#fff',
               borderRadius: '999px',
-              padding: '0.08rem 0.45rem',
-              fontSize: '0.68rem',
+              padding: '0.06rem 0.4rem',
+              fontSize: '0.66rem',
               fontWeight: 700,
               border: '1px solid rgba(212, 175, 55, 0.5)',
+              flexShrink: 0,
             }}
           >
             {pendingCount}
@@ -471,11 +454,8 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
         <ChevronDown
           size={14}
           aria-hidden="true"
-          style={{
-            transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-            transition: 'transform 0.18s ease',
-            flexShrink: 0,
-          }}
+          className="sidebar-chevron"
+          style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
         />
       </button>
 
@@ -485,17 +465,16 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
           ref={menuRef}
           role="menu"
           aria-label="Opciones del Hermano"
-          className="nav-dropdown-menu nav-dropdown-menu--right"
-          style={isMobile ? MOBILE_MENU_INLINE_STYLE : undefined}
+          className="sidebar-submenu"
         >
           <Link
             to="/hermano"
             role="menuitem"
-            className={`nav-dropdown-item ${pathname === '/hermano' ? 'active' : ''}`}
+            className={`sidebar-subitem ${pathname === '/hermano' ? 'active' : ''}`}
             onClick={onNavigate}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-              <UserCheck size={15} aria-hidden="true" style={{ color: 'var(--secondary)', flexShrink: 0 }} />
+              <UserCheck size={14} aria-hidden="true" style={{ color: 'var(--secondary)', flexShrink: 0 }} />
               <DualLabel
                 sacred={TERMINOLOGY.hermano.sacred}
                 tactical={TERMINOLOGY.hermano.tactical}
@@ -508,12 +487,12 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
             <Link
               to="/concilio"
               role="menuitem"
-              className={`nav-dropdown-item ${pathname === '/concilio' ? 'active' : ''}`}
+              className={`sidebar-subitem ${pathname === '/concilio' ? 'active' : ''}`}
               onClick={onNavigate}
             >
-              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem', width: '100%' }}>
+              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', width: '100%' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0 }}>
-                  <Shield size={15} aria-hidden="true" style={{ color: 'var(--accent-conclave)', flexShrink: 0 }} />
+                  <Shield size={14} aria-hidden="true" style={{ color: 'var(--accent-conclave)', flexShrink: 0 }} />
                   <DualLabel
                     sacred={TERMINOLOGY.concilio.sacred}
                     tactical={TERMINOLOGY.concilio.tactical}
@@ -527,8 +506,8 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
                       background: 'var(--primary)',
                       color: '#fff',
                       borderRadius: '999px',
-                      padding: '0.1rem 0.5rem',
-                      fontSize: '0.7rem',
+                      padding: '0.08rem 0.45rem',
+                      fontSize: '0.68rem',
                       fontWeight: 700,
                       flexShrink: 0,
                     }}
@@ -543,15 +522,15 @@ const UserNavSection: React.FC<UserNavSectionProps> = ({
           <button
             type="button"
             role="menuitem"
-            className="nav-dropdown-item"
+            className="sidebar-subitem"
             onClick={() => {
               onNavigate();
               logout();
             }}
-            style={{ borderTop: '1px solid rgba(255,255,255,0.08)', marginTop: '0.2rem', paddingTop: '0.65rem' }}
+            style={{ borderTop: '1px solid rgba(255,255,255,0.08)', marginTop: '0.2rem', paddingTop: '0.5rem' }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', color: '#fca5a5' }}>
-              <LogOut size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <LogOut size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
               <DualLabel
                 sacred="CERRAR SESIÓN"
                 tactical="Abandonar el Umbral"
@@ -579,11 +558,14 @@ const ScrollToTop = () => {
 const AppShell: React.FC = () => {
   const { pathname, search } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarPinned, setSidebarPinned] = useState(false);
+  const [sidebarHovered, setSidebarHovered] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<DropdownId | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [gameVersion, setGameVersion] = useState<string>('4.7.0');
   const navRef = useRef<HTMLElement | null>(null);
   const isMobile = useIsMobileViewport();
+  const expanded = isMobile ? menuOpen : sidebarPinned || sidebarHovered;
 
   useEffect(() => {
     let cancelled = false;
@@ -640,6 +622,7 @@ const AppShell: React.FC = () => {
   const closeAllMenus = useCallback(() => {
     setOpenDropdown(null);
     setMenuOpen(false);
+    setSidebarHovered(false);
   }, []);
 
   const isOrdenActive = ['/hermandad', '/edictos', '/conclave', '/divinitatus', '/lore', '/rituales'].some(
@@ -658,78 +641,105 @@ const AppShell: React.FC = () => {
       <ScrollToTop />
       <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
 
-      <nav
+      {/* Botón flotante móvil (no ocupa altura vertical superior) */}
+      {isMobile && (
+        <button
+          type="button"
+          className="mobile-sidebar-fab"
+          aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+          aria-expanded={menuOpen}
+          aria-controls="primary-sidebar-nav"
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </button>
+      )}
+
+      {isMobile && menuOpen && (
+        <div
+          className="sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
+      {/* Menú vertical lateral desplegable */}
+      <aside
+        id="primary-sidebar-nav"
         ref={navRef}
         aria-label="Navegación principal"
-        className="surface-monolith desktop-nav"
-        style={{
-          margin: '1rem',
-          padding: '0.9rem 1.8rem',
-          position: 'sticky',
-          top: '1rem',
-          zIndex: 100,
+        className={`sidebar-nav ${expanded ? 'expanded' : ''} ${isMobile && menuOpen ? 'mobile-open' : ''}`}
+        onMouseEnter={() => {
+          if (!isMobile) setSidebarHovered(true);
+        }}
+        onMouseLeave={() => {
+          if (!isMobile) {
+            setSidebarHovered(false);
+            if (!sidebarPinned) setOpenDropdown(null);
+          }
         }}
       >
-        <div className="brand brand-header">
+        {/* Cabecera: Logo + Título + Pin */}
+        <div className="sidebar-header">
           <Link
             to="/"
             onClick={closeAllMenus}
-            className="brand-logo-container"
-            style={{ textDecoration: 'none', color: 'inherit', minWidth: 0, flex: '1 1 auto', flexWrap: 'nowrap' }}
+            className="sidebar-brand"
+            title={`Star Grimoire v${gameVersion}`}
           >
-            <img
-              src={logo}
-              alt="Star Grimoire"
-              className="brand-logo"
-              width={40}
-              height={40}
-            />
-            <span
-              style={{
-                display: 'inline-flex',
-                flexWrap: 'wrap',
-                alignItems: 'baseline',
-                columnGap: '0.45rem',
-                rowGap: '0.1rem',
-                minWidth: 0,
-              }}
-            >
-              <span style={{ whiteSpace: 'nowrap' }}>
+            <img src={logo} alt="Star Grimoire" width={34} height={34} className="sidebar-logo" />
+            <span className="sidebar-brand-text">
+              <span className="sidebar-brand-name">
                 Star <span className="accent-rsi">Grimoire</span>
               </span>
-              <span className="tabular-nums" style={{ fontSize: '0.68em', opacity: 0.65, overflowWrap: 'anywhere' }}>
-                v{gameVersion}
-              </span>
+              <span className="sidebar-brand-ver tabular-nums">v{gameVersion}</span>
             </span>
           </Link>
 
-          <button
-            type="button"
-            className="mobile-menu-btn"
-            aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-            aria-expanded={menuOpen}
-            aria-controls="primary-nav-menu"
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            {menuOpen ? <X size={28} aria-hidden="true" /> : <Menu size={28} aria-hidden="true" />}
-          </button>
+          {!isMobile && expanded && (
+            <button
+              type="button"
+              className="sidebar-pin-btn"
+              title={sidebarPinned ? 'Colapsar menú' : 'Fijar menú abierto'}
+              aria-label={sidebarPinned ? 'Colapsar menú' : 'Fijar menú abierto'}
+              onClick={() => setSidebarPinned((prev) => !prev)}
+            >
+              {sidebarPinned ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+            </button>
+          )}
         </div>
 
-        <div id="primary-nav-menu" className={`nav-menu ${menuOpen ? 'open' : ''}`}>
-          <NavLink to="/" end className="nav-link" onClick={closeAllMenus}>
-            <div>INICIO</div>
-            <div className="nav-link-sub">Portada</div>
+        {/* Enlaces verticales principales */}
+        <nav className="sidebar-links">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}
+            title="INICIO — Portada"
+            onClick={closeAllMenus}
+          >
+            <span className="sidebar-item-icon">
+              <HomeIcon size={19} aria-hidden="true" />
+            </span>
+            <span className="sidebar-item-text">
+              <span className="sidebar-item-title">INICIO</span>
+              <span className="sidebar-item-sub">Portada</span>
+            </span>
           </NavLink>
 
           <NavDropdownGroup
             id="orden"
             label="LA ORDEN"
             subtitle="Org & Lore"
+            icon={<Shield size={19} aria-hidden="true" />}
             items={ORDEN_ITEMS}
             isActiveGroup={isOrdenActive}
             openDropdown={openDropdown}
             setOpenDropdown={setOpenDropdown}
-            isMobile={isMobile}
+            expanded={expanded}
+            onExpandSidebar={() => {
+              if (!isMobile) setSidebarHovered(true);
+            }}
             onNavigate={closeAllMenus}
           />
 
@@ -737,11 +747,15 @@ const AppShell: React.FC = () => {
             id="codice"
             label="EL CÓDICE"
             subtitle="Guía Juego"
+            icon={<BookOpen size={19} aria-hidden="true" />}
             items={CODICE_ITEMS}
             isActiveGroup={isCodiceActive}
             openDropdown={openDropdown}
             setOpenDropdown={setOpenDropdown}
-            isMobile={isMobile}
+            expanded={expanded}
+            onExpandSidebar={() => {
+              if (!isMobile) setSidebarHovered(true);
+            }}
             onNavigate={closeAllMenus}
           />
 
@@ -749,29 +763,40 @@ const AppShell: React.FC = () => {
             id="operaciones"
             label="OPERACIONES"
             subtitle="Mapa & Mercado"
+            icon={<Compass size={19} aria-hidden="true" />}
             items={OPERACIONES_ITEMS}
             isActiveGroup={isOperacionesActive}
             openDropdown={openDropdown}
             setOpenDropdown={setOpenDropdown}
-            isMobile={isMobile}
+            expanded={expanded}
+            onExpandSidebar={() => {
+              if (!isMobile) setSidebarHovered(true);
+            }}
             onNavigate={closeAllMenus}
           />
 
-          <NavCartBadge closeMenu={closeAllMenus} />
+          <NavCartBadge closeMenu={closeAllMenus} expanded={expanded} />
+        </nav>
 
+        {/* Pie del sidebar: Perfil / Auth */}
+        <div className="sidebar-footer">
           <UserNavSection
             onOpenAuth={() => setAuthModalOpen(true)}
             openDropdown={openDropdown}
             setOpenDropdown={setOpenDropdown}
-            isMobile={isMobile}
+            expanded={expanded}
+            onExpandSidebar={() => {
+              if (!isMobile) setSidebarHovered(true);
+            }}
             onNavigate={closeAllMenus}
           />
         </div>
-      </nav>
+      </aside>
 
-      <Breadcrumbs />
+      <div className="app-shell-body">
+        {pathname !== '/nexo' && <Breadcrumbs />}
 
-      <main id="main-content" tabIndex={-1}>
+        <main id="main-content" tabIndex={-1}>
         <Suspense
           fallback={
             <div
@@ -826,6 +851,7 @@ const AppShell: React.FC = () => {
         </Suspense>
       </main>
       <Footer />
+      </div>
     </>
   );
 };

@@ -21,6 +21,7 @@ import {
 import { getResources } from '../api/client';
 import { ShardThreatsPanel } from '../components/ShardThreatsPanel';
 import { TERMINOLOGY } from '../constants/terminology';
+import { getPlanet2DThumbnail } from '../utils/planetRenderer';
 
 const StarMap3D = lazy(() => import('../components/StarMap3D'));
 import STARMAP_JSON from '../data/starmap.json';
@@ -1380,40 +1381,23 @@ const OrbitalMap: React.FC<{
                       fill="none"
                       stroke={p.color}
                       strokeWidth="1.5"
-                      opacity="0.7"
+                      opacity="0.78"
                       style={{ pointerEvents: 'none' }}
                     />
                   )}
-                  <circle
-                    cx={px}
-                    cy={py}
-                    r={planetR}
-                    fill={`url(#grad-${p.id})`}
-                    stroke={isSelected ? p.color : 'rgba(255,255,255,0.12)'}
-                    strokeWidth={isSelected ? 2 : 1}
-                    style={{ pointerEvents: 'none' }}
-                  />
-                  <ellipse
-                    cx={px + planetR * 0.25}
-                    cy={py - planetR * 0.2}
-                    rx={planetR * 0.5}
-                    ry={planetR * 0.35}
-                    fill="rgba(255,255,255,0.06)"
-                    style={{ pointerEvents: 'none' }}
-                  />
-                  <ellipse
-                    cx={px + planetR * 0.1}
-                    cy={py + planetR * 0.4}
-                    rx={planetR * 0.65}
-                    ry={planetR * 0.2}
-                    fill="rgba(0,0,0,0.25)"
+                  <image
+                    href={getPlanet2DThumbnail(p.name, p.color, false)}
+                    x={px - planetR * 1.18}
+                    y={py - planetR * 1.18}
+                    width={planetR * 2.36}
+                    height={planetR * 2.36}
                     style={{ pointerEvents: 'none' }}
                   />
                   <text
                     x={px}
                     y={py + planetR + 15}
                     textAnchor="middle"
-                    fill={isSelected ? p.color : 'rgba(255,255,255,0.65)'}
+                    fill={isSelected ? p.color : 'rgba(255,255,255,0.78)'}
                     fontSize="8"
                     fontFamily="Cinzel, serif"
                     letterSpacing="1.5"
@@ -1428,19 +1412,19 @@ const OrbitalMap: React.FC<{
                   moons.map((moon, mi) => {
                     const showMoon = activeFilter === 'all' || activeFilter === 'moon' || activeFilter === 'planet';
                     const mRad = rad + (mi + 1) * ((Math.PI * 2) / (moons.length + 1));
-                    const moonOr = 42;
+                    const moonOr = 43;
                     const mx2 = px + moonOr * Math.cos(mRad);
                     const my2 = py + moonOr * Math.sin(mRad);
+                    const mThumbR = 6.5;
                     return (
-                      <circle
+                      <image
                         key={moon.name}
-                        cx={mx2}
-                        cy={my2}
-                        r={4}
-                        fill="rgba(161,138,138,0.35)"
-                        stroke="rgba(161,138,138,0.5)"
-                        strokeWidth="0.5"
-                        style={{ opacity: showMoon ? 1 : 0.1, transition: 'opacity 0.3s ease', pointerEvents: 'none' }}
+                        href={getPlanet2DThumbnail(moon.name, '#9c8b8b', true)}
+                        x={mx2 - mThumbR}
+                        y={my2 - mThumbR}
+                        width={mThumbR * 2}
+                        height={mThumbR * 2}
+                        style={{ opacity: showMoon ? 0.95 : 0.12, transition: 'opacity 0.3s ease', pointerEvents: 'none' }}
                       />
                     );
                   })}
@@ -1517,6 +1501,29 @@ const OrbitalMap: React.FC<{
                               opacity="0.7"
                               style={{ pointerEvents: 'none' }}
                             />
+                          ) : child.type === 'moon' ? (
+                            <>
+                              {isChildSelected && (
+                                <circle
+                                  cx={cxCoord}
+                                  cy={cyCoord}
+                                  r={cR + 4}
+                                  fill="none"
+                                  stroke="#ffffff"
+                                  strokeWidth="1.2"
+                                  opacity="0.85"
+                                  style={{ pointerEvents: 'none' }}
+                                />
+                              )}
+                              <image
+                                href={getPlanet2DThumbnail(child.name, '#9c8b8b', true)}
+                                x={cxCoord - (cR + 3)}
+                                y={cyCoord - (cR + 3)}
+                                width={(cR + 3) * 2}
+                                height={(cR + 3) * 2}
+                                style={{ pointerEvents: 'none' }}
+                              />
+                            </>
                           ) : (
                             <circle
                               cx={cxCoord}
@@ -2233,7 +2240,7 @@ const StarMap: React.FC = () => {
   ];
 
   return (
-    <div style={{ padding: isMobile ? '0 0.35rem 3rem' : '0 0.75rem 3rem', maxWidth: '100%', margin: '0 auto' }}>
+    <div style={{ padding: isMobile ? '0.4rem 0.35rem 2.5rem' : '0.45rem 0.6rem 2.5rem', maxWidth: '100%', margin: '0 auto' }}>
       <h1 className="sr-only">
         {TERMINOLOGY.nexo.sacred} — {activeSistema.nombre}
       </h1>
@@ -2255,8 +2262,8 @@ const StarMap: React.FC = () => {
           style={{
             padding: viewMode === 'grid' ? '4.2rem 1rem 1rem' : '0',
             overflow: 'hidden',
-            height: viewMode === 'grid' ? 'auto' : isMobile ? '78vh' : 'calc(100vh - 118px)',
-            minHeight: viewMode === 'grid' ? 'auto' : '580px',
+            height: viewMode === 'grid' ? 'auto' : isMobile ? '88vh' : 'calc(100vh - 16px)',
+            minHeight: viewMode === 'grid' ? 'auto' : '540px',
             position: 'relative',
           }}
         >

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Compass, Crosshair, Globe, PanelRightClose, PanelRightOpen, RotateCcw, Search, Send, X } from 'lucide-react';
 import SCUNPACKED_POIS from '../data/scunpacked_pois.json';
+import { detectStarCitizenBiome, getPlanetTextureBundle } from '../utils/planetRenderer';
 
 export interface StarMap3DPlanet {
   id: string;
@@ -52,255 +53,6 @@ function latLonToVec3(latDeg: number, lonDeg: number, radius: number): THREE.Vec
   return new THREE.Vector3(x, y, z);
 }
 
-// ─── PROCEDURAL CELESTIAL TEXTURE GENERATOR (FBM + CRATERS + BANDS + CITY LIGHTS) ───
-function hash2(x: number, y: number, seed: number): number {
-  const h = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
-  return h - Math.floor(h);
-}
-
-function valueNoise(x: number, y: number, seed: number): number {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const ux = fx * fx * (3 - 2 * fx);
-  const uy = fy * fy * (3 - 2 * fy);
-  const a = hash2(ix, iy, seed);
-  const b = hash2(ix + 1, iy, seed);
-  const c = hash2(ix, iy + 1, seed);
-  const d = hash2(ix + 1, iy + 1, seed);
-  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-}
-
-function fbm(x: number, y: number, seed: number, octaves = 4): number {
-  let val = 0;
-  let amp = 0.5;
-  let freq = 1;
-  for (let i = 0; i < octaves; i += 1) {
-    val += amp * valueNoise(x * freq, y * freq, seed + i * 19);
-    freq *= 2.02;
-    amp *= 0.5;
-  }
-  return val;
-}
-
-type BiomeKind = 'genesis' | 'gas' | 'ice' | 'city' | 'desert' | 'lava' | 'moon';
-
-function detectBiome(name: string, isMoon: boolean): BiomeKind {
-  const n = name.toLowerCase();
-  if (n.includes('crusader') || n.includes('pyro v') || n.includes('nyx iii')) return 'gas';
-  if (n.includes('nyx i') || n.includes('bloom') || n.includes('terra')) return 'genesis';
-  if (n.includes('microtech') || n.includes('yela') || n.includes('clio') || n.includes('calliope') || n.includes('euterpe') || n.includes('terminus')) return 'ice';
-  if (n.includes('arccorp')) return 'city';
-  if (n.includes('pyro i') || n.includes('monox') || n.includes('arial') || n.includes('nyx ii')) return 'lava';
-  if (n.includes('hurston') || n.includes('daymar') || n.includes('aberdeen') || n.includes('pyro iv')) return 'desert';
-  return isMoon ? 'moon' : 'desert';
-}
-
-function lerpRgb(
-  c1: [number, number, number],
-  c2: [number, number, number],
-  t: number,
-): [number, number, number] {
-  const k = Math.max(0, Math.min(1, t));
-  return [
-    Math.round(c1[0] + (c2[0] - c1[0]) * k),
-    Math.round(c1[1] + (c2[1] - c1[1]) * k),
-    Math.round(c1[2] + (c2[2] - c1[2]) * k),
-  ];
-}
-
-function createProceduralPlanetTextures(
-  name: string,
-  baseHex: string,
-  isMoon: boolean,
-): {
-  map: THREE.CanvasTexture;
-  bumpMap: THREE.CanvasTexture;
-  cloudsMap?: THREE.CanvasTexture;
-  atmoColor: string;
-} {
-  const w = isMoon ? 256 : 512;
-  const h = isMoon ? 128 : 256;
-  const diffCanvas = document.createElement('canvas');
-  diffCanvas.width = w;
-  diffCanvas.height = h;
-  const dCtx = diffCanvas.getContext('2d')!;
-  const dImg = dCtx.createImageData(w, h);
-
-  const bumpCanvas = document.createElement('canvas');
-  bumpCanvas.width = w;
-  bumpCanvas.height = h;
-  const bCtx = bumpCanvas.getContext('2d')!;
-  const bImg = bCtx.createImageData(w, h);
-
-  let seed = 0;
-  for (let i = 0; i < name.length; i += 1) seed = (seed * 31 + name.charCodeAt(i)) % 997;
-
-  const biome = detectBiome(name, isMoon);
-  const baseCol = new THREE.Color(baseHex || '#8b7355');
-  const baseRgb: [number, number, number] = [
-    Math.round(baseCol.r * 255),
-    Math.round(baseCol.g * 255),
-    Math.round(baseCol.b * 255),
-  ];
-
-  // Cráteres aleatorios para lunas/planetas rocosos
-  const craters: Array<{ u: number; v: number; r: number }> = [];
-  if (biome === 'moon' || biome === 'desert' || biome === 'ice') {
-    const count = isMoon ? 22 : 12;
-    for (let i = 0; i < count; i += 1) {
-      craters.push({
-        u: hash2(i, 1, seed),
-        v: 0.15 + hash2(i, 2, seed) * 0.7,
-        r: 0.02 + hash2(i, 3, seed) * 0.055,
-      });
-    }
-  }
-
-  for (let y = 0; y < h; y += 1) {
-    const v = y / h; // 0 = polo norte, 1 = polo sur
-    const polar = Math.abs(v - 0.5) * 2; // 0 = ecuador, 1 = polos
-    for (let x = 0; x < w; x += 1) {
-      const u = x / w;
-      const idx = (y * w + x) * 4;
-      let rgb: [number, number, number] = baseRgb;
-      let elev = 0.5;
-
-      if (biome === 'gas') {
-        const warp = fbm(u * 5, v * 5, seed, 3) * 0.14;
-        const band = Math.sin((v + warp) * Math.PI * 12) * 0.5 + 0.5;
-        const detail = fbm(u * 10, v * 16, seed + 7, 4);
-        const cA = lerpRgb(baseRgb, [245, 220, 195], 0.38);
-        const cB = lerpRgb(baseRgb, [95, 52, 42], 0.45);
-        rgb = lerpRgb(cB, cA, band * 0.7 + detail * 0.3);
-        elev = 0.4 + detail * 0.2;
-      } else if (biome === 'genesis') {
-        const n = fbm(u * 6.5, v * 3.8, seed, 5);
-        elev = n;
-        if (polar > 0.80 - n * 0.14) {
-          rgb = [225, 238, 245]; // Casquete polar
-        } else if (n < 0.44) {
-          rgb = lerpRgb([14, 42, 74], [28, 92, 128], n / 0.44); // Océanos profundos
-        } else if (n < 0.52) {
-          rgb = [148, 138, 98]; // Costas / praderas
-        } else if (n < 0.72) {
-          rgb = lerpRgb([42, 88, 52], [96, 114, 62], (n - 0.52) / 0.2); // Bosques / estepas
-        } else {
-          rgb = lerpRgb([112, 104, 96], [218, 224, 230], (n - 0.72) / 0.28); // Montañas / nieve
-        }
-      } else if (biome === 'ice') {
-        const n = fbm(u * 7, v * 4.5, seed, 5);
-        elev = n;
-        if (n < 0.48) {
-          rgb = lerpRgb([135, 175, 205], [215, 232, 244], n / 0.48);
-        } else if (n < 0.74) {
-          rgb = lerpRgb([195, 212, 225], [242, 248, 252], (n - 0.48) / 0.26);
-        } else {
-          rgb = lerpRgb([72, 84, 98], [130, 145, 160], (n - 0.74) / 0.26); // Cordilleras oscuras
-        }
-      } else if (biome === 'city') {
-        const grid = (Math.sin(u * 90) * Math.cos(v * 45) + 1) * 0.5;
-        const n = fbm(u * 12, v * 8, seed, 4);
-        elev = 0.45 + n * 0.35;
-        rgb = lerpRgb([28, 30, 38], [62, 56, 60], n);
-        if (grid > 0.72 && n > 0.48) {
-          rgb = lerpRgb(rgb, [245, 175, 65], 0.85); // Luces urbanas ecumenópolis
-        }
-      } else if (biome === 'lava') {
-        const n = fbm(u * 8, v * 5, seed, 5);
-        elev = n;
-        if (n < 0.30) {
-          rgb = lerpRgb([235, 82, 22], [255, 175, 45], 1 - n / 0.30); // Fisuras incandescentes
-        } else {
-          rgb = lerpRgb([58, 32, 26], [138, 72, 46], (n - 0.30) / 0.7);
-        }
-      } else {
-        // Desert / Moon
-        const n = fbm(u * 7.5, v * 4.5, seed, 5);
-        elev = n;
-        const dark = lerpRgb(baseRgb, [24, 18, 16], 0.55);
-        const light = lerpRgb(baseRgb, [235, 212, 185], 0.38);
-        rgb = lerpRgb(dark, light, n);
-      }
-
-      // Cráteres de impacto
-      for (const c of craters) {
-        let du = Math.abs(u - c.u);
-        if (du > 0.5) du = 1 - du;
-        const dv = (v - c.v) * 0.55;
-        const dist = Math.hypot(du, dv);
-        if (dist < c.r) {
-          const rim = dist / c.r;
-          if (rim > 0.82) {
-            elev = Math.min(1, elev + 0.18);
-            rgb = lerpRgb(rgb, [235, 225, 210], 0.18);
-          } else {
-            elev = Math.max(0, elev - 0.22 * (1 - rim));
-            rgb = lerpRgb(rgb, [20, 16, 16], 0.26);
-          }
-        }
-      }
-
-      dImg.data[idx] = rgb[0];
-      dImg.data[idx + 1] = rgb[1];
-      dImg.data[idx + 2] = rgb[2];
-      dImg.data[idx + 3] = 255;
-
-      const bVal = Math.round(Math.max(0, Math.min(1, elev)) * 255);
-      bImg.data[idx] = bVal;
-      bImg.data[idx + 1] = bVal;
-      bImg.data[idx + 2] = bVal;
-      bImg.data[idx + 3] = 255;
-    }
-  }
-
-  dCtx.putImageData(dImg, 0, 0);
-  bCtx.putImageData(bImg, 0, 0);
-
-  const map = new THREE.CanvasTexture(diffCanvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-
-  // Capa de nubes semi-transparentes para planetas con atmósfera densa
-  let cloudsMap: THREE.CanvasTexture | undefined;
-  if (!isMoon && (biome === 'genesis' || biome === 'ice' || biome === 'desert')) {
-    const cCanvas = document.createElement('canvas');
-    cCanvas.width = 256;
-    cCanvas.height = 128;
-    const cCtx = cCanvas.getContext('2d')!;
-    const cImg = cCtx.createImageData(256, 128);
-    for (let y = 0; y < 128; y += 1) {
-      for (let x = 0; x < 256; x += 1) {
-        const n = fbm((x / 256) * 7, (y / 128) * 4, seed + 131, 4);
-        const alpha = n > 0.54 ? Math.min(210, Math.round(((n - 0.54) / 0.35) * 210)) : 0;
-        const i = (y * 256 + x) * 4;
-        cImg.data[i] = 238;
-        cImg.data[i + 1] = 244;
-        cImg.data[i + 2] = 250;
-        cImg.data[i + 3] = alpha;
-      }
-    }
-    cCtx.putImageData(cImg, 0, 0);
-    cloudsMap = new THREE.CanvasTexture(cCanvas);
-  }
-
-  const atmoColor =
-    biome === 'genesis'
-      ? '#4cc9f0'
-      : biome === 'ice'
-        ? '#90e0ef'
-        : biome === 'lava'
-          ? '#ff5a36'
-          : biome === 'city'
-            ? '#f59e0b'
-            : biome === 'gas'
-              ? baseHex || '#e09f7d'
-              : '#d4af37';
-
-  return { map, bumpMap, cloudsMap, atmoColor };
-}
-
 function createStarCoronaTexture(hexColor: string): THREE.CanvasTexture {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -319,10 +71,11 @@ function createStarCoronaTexture(hexColor: string): THREE.CanvasTexture {
   return tex;
 }
 
-function createAtmosphereMesh(radius: number, colorHex: string): THREE.Mesh {
+function createAtmosphereMesh(radius: number, colorHex: string, intensity = 0.72): THREE.Mesh {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Color(colorHex) },
+      uIntensity: { value: intensity },
     },
     vertexShader: `
       varying vec3 vNormal;
@@ -336,11 +89,12 @@ function createAtmosphereMesh(radius: number, colorHex: string): THREE.Mesh {
     `,
     fragmentShader: `
       uniform vec3 uColor;
+      uniform float uIntensity;
       varying vec3 vNormal;
       varying vec3 vViewDir;
       void main() {
-        float rim = pow(1.0 - max(0.0, dot(vNormal, vViewDir)), 2.8);
-        gl_FragColor = vec4(uColor, rim * 0.72);
+        float rim = pow(1.0 - max(0.0, dot(vNormal, vViewDir)), 2.5);
+        gl_FragColor = vec4(uColor, rim * uIntensity);
       }
     `,
     transparent: true,
@@ -348,7 +102,7 @@ function createAtmosphereMesh(radius: number, colorHex: string): THREE.Mesh {
     depthWrite: false,
     side: THREE.FrontSide,
   });
-  return new THREE.Mesh(new THREE.SphereGeometry(radius, 36, 36), mat);
+  return new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 48), mat);
 }
 
 interface StarMap3DProps {
@@ -619,26 +373,27 @@ const StarMap3D: React.FC<StarMap3DProps> = ({
 
       const px = Math.cos(angleRad) * orbitR;
       const pz = Math.sin(angleRad) * orbitR;
-      const isGasGiant = detectBiome(planet.name, false) === 'gas';
-      const pRadius = isGasGiant ? 3.1 : 2.3;
+      const biome = detectStarCitizenBiome(planet.name, false);
+      const isGasGiant = biome === 'crusader' || biome === 'pyro_gas';
+      const pRadius = isGasGiant ? 3.2 : 2.35;
       const planetGroup = new THREE.Group();
       planetGroup.position.set(px, 0, pz);
       scene.add(planetGroup);
 
-      const { map, bumpMap, cloudsMap, atmoColor } = createProceduralPlanetTextures(
-        planet.name,
-        planet.color,
-        false,
-      );
+      const bundle = getPlanetTextureBundle(planet.name, planet.color, false);
 
       const sphere = new THREE.Mesh(
-        new THREE.SphereGeometry(pRadius, 48, 36),
+        new THREE.SphereGeometry(pRadius, 64, 48),
         new THREE.MeshStandardMaterial({
-          map,
-          bumpMap,
-          bumpScale: isGasGiant ? 0.01 : 0.08,
-          roughness: isGasGiant ? 0.85 : 0.72,
-          metalness: 0.06,
+          map: bundle.map,
+          bumpMap: bundle.bumpMap,
+          bumpScale: isGasGiant ? 0.015 : 0.095,
+          roughnessMap: bundle.roughnessMap,
+          roughness: 1.0,
+          metalness: biome === 'arccorp' ? 0.25 : 0.08,
+          emissiveMap: bundle.emissiveMap,
+          emissive: bundle.emissiveMap ? new THREE.Color('#ffffff') : new THREE.Color('#000000'),
+          emissiveIntensity: biome === 'pyro_lava' ? 1.25 : biome === 'arccorp' ? 0.95 : 0.65,
         }),
       );
       sphere.userData = { kind: 'body', bodyName: planet.name, planetId: planet.id };
@@ -646,13 +401,14 @@ const StarMap3D: React.FC<StarMap3DProps> = ({
       pickables.push(sphere);
 
       // Nubes volumétricas semi-transparentes
-      if (cloudsMap) {
+      if (bundle.cloudsMap) {
         const clouds = new THREE.Mesh(
-          new THREE.SphereGeometry(pRadius * 1.018, 36, 28),
+          new THREE.SphereGeometry(pRadius * 1.019, 48, 36),
           new THREE.MeshStandardMaterial({
-            map: cloudsMap,
+            map: bundle.cloudsMap,
             transparent: true,
-            opacity: 0.78,
+            opacity: 0.84,
+            roughness: 0.9,
             depthWrite: false,
           }),
         );
@@ -660,8 +416,8 @@ const StarMap3D: React.FC<StarMap3DProps> = ({
         cloudMeshes.push(clouds);
       }
 
-      // Halo atmosférico Fresnel
-      planetGroup.add(createAtmosphereMesh(pRadius * 1.08, atmoColor));
+      // Halo atmosférico Fresnel calibrado por bioma
+      planetGroup.add(createAtmosphereMesh(pRadius * 1.09, bundle.atmoColor, bundle.atmoIntensity));
 
       bodyMap.set(cleanBodyName(planet.name), {
         pos: new THREE.Vector3(px, 0, pz),
@@ -704,15 +460,16 @@ const StarMap3D: React.FC<StarMap3DProps> = ({
         moonGroup.position.set(mx, 0, mz);
         planetGroup.add(moonGroup);
 
-        const moonTex = createProceduralPlanetTextures(moon.name, '#9c8b8b', true);
+        const moonBundle = getPlanetTextureBundle(moon.name, '#9c8b8b', true);
         const moonMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(mRadius, 32, 24),
+          new THREE.SphereGeometry(mRadius, 40, 32),
           new THREE.MeshStandardMaterial({
-            map: moonTex.map,
-            bumpMap: moonTex.bumpMap,
-            bumpScale: 0.07,
-            roughness: 0.88,
-            metalness: 0.04,
+            map: moonBundle.map,
+            bumpMap: moonBundle.bumpMap,
+            bumpScale: 0.085,
+            roughnessMap: moonBundle.roughnessMap,
+            roughness: 1.0,
+            metalness: 0.05,
           }),
         );
         moonMesh.userData = { kind: 'body', bodyName: moon.name, planetId: planet.id };
