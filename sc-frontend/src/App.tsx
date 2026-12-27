@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef, useCallback } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -17,37 +17,37 @@ import { AbyssalToastProvider } from './components/AbyssalToast';
 import CharacterPortrait from './components/CharacterPortrait';
 import DualLabel from './components/DualLabel';
 import Home from './pages/Home';
-import Recipes from './pages/Recipes';
-import Resources from './pages/Resources';
-import Lore from './pages/Lore';
-import StarMap from './pages/StarMap';
-import Rituales from './pages/Rituales';
-import LectitioDivinitatus from './pages/LectitioDivinitatus';
-import ResourceDetail from './pages/ResourceDetail';
-import LocationDetail from './pages/LocationDetail';
-import Wikelo from './pages/Wikelo';
-import Datavelo from './pages/Datavelo';
-import Bovedas from './pages/Bovedas';
 import Breadcrumbs from './components/Breadcrumbs';
 import { AltarProvider } from './context/AltarContext';
 import { useAltar } from './context/useAltar';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
 import { AuthModal } from './components/AuthModal';
-import Altar from './pages/Altar';
 import Footer from './components/Footer';
 
-// Organization, Hermandad, Concilio & Codex Pages
-import Edictos from './pages/Edictos';
-import Conclave from './pages/Conclave';
-import BrotherProfile from './pages/BrotherProfile';
-import Hermandad from './pages/Hermandad';
-import ConcilioAdmin from './pages/ConcilioAdmin';
-import CodexIndex from './pages/CodexIndex';
-import CodexMandates from './pages/CodexMandates';
-import CodexShips from './pages/CodexShips';
-import CodexWeapons from './pages/CodexWeapons';
-import CodexComponents from './pages/CodexComponents';
+// Code-splitting diferido por ruta para reducir el bundle inicial
+const Recipes = lazy(() => import('./pages/Recipes'));
+const Resources = lazy(() => import('./pages/Resources'));
+const Lore = lazy(() => import('./pages/Lore'));
+const StarMap = lazy(() => import('./pages/StarMap'));
+const Rituales = lazy(() => import('./pages/Rituales'));
+const LectitioDivinitatus = lazy(() => import('./pages/LectitioDivinitatus'));
+const ResourceDetail = lazy(() => import('./pages/ResourceDetail'));
+const LocationDetail = lazy(() => import('./pages/LocationDetail'));
+const Wikelo = lazy(() => import('./pages/Wikelo'));
+const Datavelo = lazy(() => import('./pages/Datavelo'));
+const Bovedas = lazy(() => import('./pages/Bovedas'));
+const Altar = lazy(() => import('./pages/Altar'));
+const Edictos = lazy(() => import('./pages/Edictos'));
+const Conclave = lazy(() => import('./pages/Conclave'));
+const BrotherProfile = lazy(() => import('./pages/BrotherProfile'));
+const Hermandad = lazy(() => import('./pages/Hermandad'));
+const ConcilioAdmin = lazy(() => import('./pages/ConcilioAdmin'));
+const CodexIndex = lazy(() => import('./pages/CodexIndex'));
+const CodexMandates = lazy(() => import('./pages/CodexMandates'));
+const CodexShips = lazy(() => import('./pages/CodexShips'));
+const CodexWeapons = lazy(() => import('./pages/CodexWeapons'));
+const CodexComponents = lazy(() => import('./pages/CodexComponents'));
 
 type DropdownId = 'orden' | 'codice' | 'operaciones' | 'user';
 
@@ -772,41 +772,58 @@ const AppShell: React.FC = () => {
       <Breadcrumbs />
 
       <main id="main-content" tabIndex={-1}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/hermandad" element={<Hermandad />} />
-          <Route path="/hermano/:handle" element={<Hermandad />} />
-          <Route path="/edictos" element={<Edictos />} />
-          <Route path="/conclave" element={<Conclave />} />
-          <Route path="/hermano" element={<BrotherProfile />} />
-          <Route path="/concilio" element={<ConcilioAdmin />} />
+        <Suspense
+          fallback={
+            <div
+              style={{
+                padding: '4rem 2rem',
+                textAlign: 'center',
+                fontFamily: 'var(--cinzel-font)',
+                color: 'var(--secondary)',
+                letterSpacing: '2px',
+                fontSize: '0.88rem',
+              }}
+            >
+              SINTONIZANDO EL VACÍO…
+            </div>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/hermandad" element={<Hermandad />} />
+            <Route path="/hermano/:handle" element={<Hermandad />} />
+            <Route path="/edictos" element={<Edictos />} />
+            <Route path="/conclave" element={<Conclave />} />
+            <Route path="/hermano" element={<BrotherProfile />} />
+            <Route path="/concilio" element={<ConcilioAdmin />} />
 
-          {/* Códice Routes */}
-          <Route path="/codice" element={<CodexIndex />} />
-          <Route path="/codice/mandatos" element={<CodexMandates />} />
-          <Route path="/codice/tecnomilagros" element={<Recipes />} />
-          <Route path="/codice/ofrendas" element={<Resources />} />
-          <Route path="/codice/arcas-estelares" element={<CodexShips />} />
-          <Route path="/codice/armamentos" element={<CodexWeapons />} />
-          <Route path="/codice/modulos" element={<CodexComponents />} />
+            {/* Códice Routes */}
+            <Route path="/codice" element={<CodexIndex />} />
+            <Route path="/codice/mandatos" element={<CodexMandates />} />
+            <Route path="/codice/tecnomilagros" element={<Recipes />} />
+            <Route path="/codice/ofrendas" element={<Resources />} />
+            <Route path="/codice/arcas-estelares" element={<CodexShips />} />
+            <Route path="/codice/armamentos" element={<CodexWeapons />} />
+            <Route path="/codice/modulos" element={<CodexComponents />} />
 
-          {/* Redirects for legacy and dead routes */}
-          <Route path="/missions" element={<Navigate to="/codice/mandatos" replace />} />
-          <Route path="/mapa" element={<Navigate to="/codice/ofrendas" replace />} />
-          <Route path="/recipes" element={<Navigate to="/codice/tecnomilagros" replace />} />
+            {/* Redirects for legacy and dead routes */}
+            <Route path="/missions" element={<Navigate to="/codice/mandatos" replace />} />
+            <Route path="/mapa" element={<Navigate to="/codice/ofrendas" replace />} />
+            <Route path="/recipes" element={<Navigate to="/codice/tecnomilagros" replace />} />
 
-          {/* Other Sections */}
-          <Route path="/nexo" element={<StarMap />} />
-          <Route path="/recurso/:id" element={<ResourceDetail />} />
-          <Route path="/locacion/:system/:name" element={<LocationDetail />} />
-          <Route path="/divinitatus" element={<LectitioDivinitatus />} />
-          <Route path="/lore" element={<Lore />} />
-          <Route path="/rituales" element={<Rituales />} />
-          <Route path="/datavelo" element={<Datavelo />} />
-          <Route path="/wikelo" element={<Wikelo />} />
-          <Route path="/bovedas" element={<Bovedas />} />
-          <Route path="/altar" element={<Altar />} />
-        </Routes>
+            {/* Other Sections */}
+            <Route path="/nexo" element={<StarMap />} />
+            <Route path="/recurso/:id" element={<ResourceDetail />} />
+            <Route path="/locacion/:system/:name" element={<LocationDetail />} />
+            <Route path="/divinitatus" element={<LectitioDivinitatus />} />
+            <Route path="/lore" element={<Lore />} />
+            <Route path="/rituales" element={<Rituales />} />
+            <Route path="/datavelo" element={<Datavelo />} />
+            <Route path="/wikelo" element={<Wikelo />} />
+            <Route path="/bovedas" element={<Bovedas />} />
+            <Route path="/altar" element={<Altar />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
     </>
